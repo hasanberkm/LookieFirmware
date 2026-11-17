@@ -208,14 +208,30 @@ karta yeniden yüklemeniz gerekir.
 
 ### Sağ-sol hassasiyeti (yaw)
 
+Firmware, sağ-sol baş açısını oyuna göndermeden önce bir hassasiyet eğrisinden
+geçirir. Merkeze yakın küçük baş dönüşleri bire bir aktarılır; böylece yola ve
+aynalara yapılan kısa bakışlar doğal hissettirir. Daha büyük baş dönüşleri ise
+büyütülür. Bu sayede gözünüz ekranı görmeye devam ederken yan camdan dışarıya ya
+da römorkun arkasına bakabilirsiniz.
+
+| Baş dönüşü | Oyundaki bakış |
+|---|---|
+| 15° | 15° |
+| 30° | 68° |
+| 40° | 128° |
+| 45° | 158° |
+| 49° | 180° |
+
 | Ayar | Varsayılan | Açıklama |
 |---|---|---|
-| `YAW_RANGE_DEG` | `90` | Eksenin tam sapmaya ulaştığı baş çevirme açısını derece cinsinden belirler. Değeri küçülttüğünüzde cihaz daha hassas olur ve küçük bir baş hareketi oyunda büyük bir bakış açısı üretir. |
+| `YAW_LINEAR_DEG` | `15` | Görüşün kafayı bire bir takip ettiği aralığı, merkezin her iki yanında derece cinsinden belirler. |
+| `YAW_BLEND_DEG` | `15` | Bire bir aralığın ötesinde hassasiyet bu kadar derecelik baş dönüşü boyunca yumuşakça artar; böylece görüş hiçbir zaman sıçramaz. |
+| `YAW_FAR_GAIN` | `6` | Geçiş bölgesinin ötesinde her derecelik baş dönüşünün oyunda kaç derecelik bakış üreteceğini belirler. Değeri büyüttüğünüzde arkaya daha az baş çevirerek bakabilirsiniz. `1.0` değeri eğriyi kapatır. |
+| `YAW_RANGE_DEG` | `180` | Eksenin tam sapmaya ulaştığı oyundaki bakış açısını derece cinsinden belirler. ETS2/ATS betiğini kullanıyorsanız betik de aynı değeri kullanmalıdır (`-YawRangeDeg`, varsayılan `180`). |
 
 Firmware gönderilen eksen değerini şu formülle hesaplar:
-(kafa açısı − `AXIS_DEADZONE_DEG`) / `YAW_RANGE_DEG`. Sonuç −1 ile +1 arasında
-sınırlanır. ETS2/ATS betiğini kullanıyorsanız aynı değeri betiğe `-YawRangeDeg`
-parametresiyle de vermeniz gerekir. Aksi halde kamera kafayı bire bir takip etmez.
+(eğri(kafa açısı) − `AXIS_DEADZONE_DEG`) / `YAW_RANGE_DEG`. Sonuç −1 ile +1
+arasında sınırlanır.
 
 ### Yukarı-aşağı hassasiyeti (pitch)
 
@@ -349,14 +365,18 @@ kamera kafanızı bire bir takip eder.
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
    ```
 
-4. Oyunu açın. Kamera artık kafanızı bire bir takip eder; 90 derecelik bir baş
-   dönüşü 90 derecelik bir bakış dönüşü üretir. "Look" atamaları Controls
-   bölümünde görünmeye devam eder, ancak kamerayı artık döndürmez.
+4. Oyunu açın. Kamera artık kafanızı sağ-sol eğrisine göre takip eder: küçük baş
+   dönüşleri bire bir aktarılır, büyük dönüşler ise kamyonun arkasını
+   görebilmeniz için büyütülür. "Look" atamaları Controls bölümünde görünmeye
+   devam eder, ancak kamerayı artık döndürmez.
 
 Betiğin kullanımıyla ilgili notlar:
 
 - Bir yön ters çalışıyorsa betiği `-InvertYaw` ya da `-InvertPitch`
   parametresiyle yeniden çalıştırın.
+- Betiği önceki bir firmware sürümüyle (90 derece kullanan) çalıştırdıysanız
+  firmware'i güncelledikten sonra betiği yeniden çalıştırın. Aksi halde bütün
+  bakışlar yarı büyüklükte kalır.
 - `YAW_RANGE_DEG` değerini değiştirdiyseniz aynı değeri betiğe `-YawRangeDeg`
   parametresiyle verin.
 - `-PitchRangeDeg` parametresini değiştirmeyin; yukarı-aşağı hassasiyeti cihaz

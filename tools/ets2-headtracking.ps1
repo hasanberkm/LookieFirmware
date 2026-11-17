@@ -17,8 +17,8 @@ param(
   # Ilk once otomatik bulunur (Lookie'nin bagli oldugu "joyN").
   [string]$ProfileDir = "",
   [string]$Joy = "",
-  # config.h ile ayni olmali: tam eksen = bu kadar derece kafa acisi.
-  [double]$YawRangeDeg = 90.0,
+  # config.h YAW_RANGE_DEG ile ayni olmali: tam eksen = oyunda bu kadar derece bakis.
+  [double]$YawRangeDeg = 180.0,
   [double]$PitchRangeDeg = 60.0,
   # Oyundaki yon ters ise -InvertYaw / -InvertPitch ile tekrar calistir.
   [switch]$InvertYaw,

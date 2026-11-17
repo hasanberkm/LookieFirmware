@@ -20,11 +20,22 @@
 // ===========================================================================
 
 // ---- Sağ-sol hassasiyeti (yaw) --------------------------------------------
-// Eksenin tam sapmaya ulaştığı kafa açısı (derece). Küçük değer = daha
-// hassas (az baş çevirme, oyunda çok dönüş). ETS2/ATS betiği
-// (tools/ets2-headtracking.ps1) kullanılıyorsa aynı değeri -YawRangeDeg ile
-// betiğe de ver, yoksa 1:1 takip bozulur.
-#define YAW_RANGE_DEG     90.0f
+// Baş açısı önce aşağıdaki eğriden geçip oyundaki bakış açısına çevrilir:
+//   - merkezin ±YAW_LINEAR_DEG içinde bire bir (yol ve aynalar),
+//   - sonraki YAW_BLEND_DEG boyunca hassasiyet yumuşakça artar,
+//   - daha ötesinde her derece baş dönüşü YAW_FAR_GAIN derece bakış verir.
+// Böylece göz ekrandayken yan cama ve kamyonun arkasına bakılabilir.
+// Varsayılanlarla: 15° baş = 15° bakış, 30° ≈ 68°, 40° ≈ 128°, 45° ≈ 158°;
+// ~49°'de 180°'ye (YAW_RANGE_DEG) ulaşır.
+// Eğriyi kapatmak için YAW_FAR_GAIN 1.0 yap.
+#define YAW_LINEAR_DEG    15.0f
+#define YAW_BLEND_DEG     15.0f
+#define YAW_FAR_GAIN      6.0f
+// Eksenin tam sapmaya ulaştığı OYUNDAKİ bakış açısı (derece). ETS2/ATS
+// betiği (tools/ets2-headtracking.ps1) kullanılıyorsa betiğe aynı değer
+// -YawRangeDeg ile verilmeli (betiğin varsayılanı da 180); yoksa bakış
+// açısı kayar. 180 ile opentrack de açıyı bire bir alır.
+#define YAW_RANGE_DEG     180.0f
 
 // ---- Yukarı-aşağı hassasiyeti (pitch) -------------------------------------
 // PITCH_RANGE_DEG ve PITCH_OFFSET_AXIS yalnızca VARSAYILAN değerlerdir: ikisi

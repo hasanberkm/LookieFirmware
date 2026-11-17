@@ -209,15 +209,30 @@ board again.
 
 ### Left-right sensitivity (yaw)
 
+The firmware passes the left-right head angle through a response curve before it
+sends it to the game. Small head turns near the center are passed on one to one,
+so glances at the road and the mirrors feel natural. Larger head turns are
+amplified, so you can look out of the side window or at the back of the trailer
+while your eyes can still see the screen.
+
+| Head turn | View in the game |
+|---|---|
+| 15° | 15° |
+| 30° | 68° |
+| 40° | 128° |
+| 45° | 158° |
+| 49° | 180° |
+
 | Setting | Default | Description |
 |---|---|---|
-| `YAW_RANGE_DEG` | `90` | This setting defines the head turn, in degrees, at which the axis reaches full deflection. A smaller value makes the device more sensitive, so a small head movement produces a large view change in the game. |
+| `YAW_LINEAR_DEG` | `15` | This setting defines the range on either side of the center in which the view follows the head one to one. |
+| `YAW_BLEND_DEG` | `15` | Beyond the one-to-one range, the sensitivity rises smoothly over this many degrees of head turn, so the view never jumps. |
+| `YAW_FAR_GAIN` | `6` | Beyond the transition, every degree of head turn turns the view by this many degrees. A larger value lets you look behind with a smaller head turn. The value `1.0` turns the curve off. |
+| `YAW_RANGE_DEG` | `180` | This setting defines the view angle in the game at which the axis reaches full deflection. If you use the ETS2/ATS script, the script must use the same value (`-YawRangeDeg`, default `180`). |
 
 The firmware calculates the axis value with the formula
-(head angle − `AXIS_DEADZONE_DEG`) / `YAW_RANGE_DEG` and limits the result to the
-range from −1 to +1. If you use the ETS2/ATS script, you must also pass the same
-value to the script with the `-YawRangeDeg` parameter. Otherwise the camera will
-not follow your head one to one.
+(curve(head angle) − `AXIS_DEADZONE_DEG`) / `YAW_RANGE_DEG` and limits the result
+to the range from −1 to +1.
 
 ### Up-down sensitivity (pitch)
 
@@ -350,9 +365,10 @@ angles, so the camera follows your head one to one.
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
    ```
 
-4. Start the game. The camera now follows your head one to one, so a 90-degree
-   head turn produces a 90-degree view turn. The "Look" bindings remain visible
-   in the Controls menu, but they no longer rotate the camera.
+4. Start the game. The camera now follows your head according to the
+   left-right curve: small head turns are passed on one to one, and larger turns
+   are amplified so that you can look behind the truck. The "Look" bindings
+   remain visible in the Controls menu, but they no longer rotate the camera.
 
 Notes on using the script:
 
@@ -360,6 +376,9 @@ Notes on using the script:
   `-InvertYaw` or `-InvertPitch` parameter.
 - If you have changed `YAW_RANGE_DEG`, pass the same value to the script with
   the `-YawRangeDeg` parameter.
+- If you used the script with an earlier firmware version (which used 90
+  degrees), run it again after updating the firmware. Otherwise every look will
+  only be half as large.
 - Do not change the `-PitchRangeDeg` parameter, because the up-down sensitivity
   is adjusted on the device.
 - Add the `-Ats` parameter for American Truck Simulator.

@@ -12,7 +12,8 @@ public:
   void begin();
   bool connected();
 
-  // yaw/roll merkeze göre derece; pitch zaten eksen değeri (-1..1, ofset
+  // yaw oyundaki bakış açısı (eğri uygulanmış), roll kafa açısı; ikisi de
+  // merkeze göre derece. pitch zaten eksen değeri (-1..1, ofset
   // ve hassasiyet HeadTracker sınıfında uygulanmış).
   void send(float yaw, float pitchAxis, float roll);
 };

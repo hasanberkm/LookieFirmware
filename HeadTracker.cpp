@@ -53,6 +53,24 @@ static void qRotate(const float q[4], const float v[3], float out[3]) {
 }
 
 // Açıyı (-180, 180] aralığına sar.
+// Sağ-sol baş açısını oyundaki bakış açısına çevir (config.h'te YAW_*):
+// ±YAW_LINEAR_DEG içinde bire bir, sonra YAW_BLEND_DEG boyunca eğim 1'den
+// YAW_FAR_GAIN'e doğrusal artar (eğri ve eğimi sürekli, sıçrama yok),
+// ötesinde eğim YAW_FAR_GAIN.
+static float yawCurve(float h) {
+  const float L = YAW_LINEAR_DEG, W = YAW_BLEND_DEG, G = YAW_FAR_GAIN;
+  float a = fabsf(h), v;
+  if (a <= L) {
+    v = a;
+  } else if (a <= L + W) {
+    float d = a - L;
+    v = L + d + (G - 1.0f) * d * d / (2.0f * W);
+  } else {
+    v = L + W + (G - 1.0f) * W * 0.5f + G * (a - L - W);
+  }
+  return h < 0 ? -v : v;
+}
+
 static float wrap180(float a) {
   if (a > 180.0f) a -= 360.0f;
   if (a < -180.0f) a += 360.0f;
@@ -254,7 +272,7 @@ void HeadTracker::loop() {
   static uint8_t reportDiv = 0;
   if (++reportDiv >= UPDATE_RATE / REPORT_RATE) {
     reportDiv = 0;
-    if (centered) gamepad.send(y, pAxis, r);
+    if (centered) gamepad.send(yawCurve(y), pAxis, r);
   }
 
   // Eksen/kalibrasyon analizi için ham sensör akışı (çip ekseni):
