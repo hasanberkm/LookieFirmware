@@ -1,18 +1,20 @@
-# ETS2 / ATS: HBM HeadTracker'i mutlak (1:1) kafa takibi olarak bagla.
+# ETS2 / ATS: Lookie'yi mutlak (1:1) kafa takibi olarak bagla.
 #
 # Neden gerekli: ETS2'nin "Look left/right" / "Look up/down" joystick eksenleri
 # HIZ kontrolu (looklranaspd = eksen * c_jrspeed). Kafa 5 derece donukken bile
 # eksen sifir olmadigi icin kamera surekli doner -> tam tur.
 # Oyunun TrackIR yolu (headtryaw/headtrpitch) ise MUTLAK aci bekler. Bu betik
-# controls.sii icindeki trackir mix'lerini HeadTracker'in RX/RY eksenine
+# controls.sii icindeki trackir mix'lerini Lookie'nin RX/RY eksenine
 # baglar ve hiz tabanli look mix'lerini sifirlar. PC'ye ek yazilim gerekmez.
 #
 # KULLANIM: Oyunu KAPAT (acikken oyun dosyayi cikista ezer), sonra:
 #   powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
 # Geri almak icin olusan controls.sii.bak_headtracker dosyasini geri kopyala.
+# (Yedek adi projenin eski adindan kalma; degistirilirse betigi daha once
+# calistirmis birinin orijinal yedegi, yamali dosyanin kopyasiyla ezilir.)
 
 param(
-  # Ilk once otomatik bulunur (HeadTracker'in bagli oldugu "joyN").
+  # Ilk once otomatik bulunur (Lookie'nin bagli oldugu "joyN").
   [string]$ProfileDir = "",
   [string]$Joy = "",
   # config.h ile ayni olmali: tam eksen = bu kadar derece kafa acisi.
@@ -42,12 +44,12 @@ if (-not $ProfileDir) {
 $path = Join-Path $ProfileDir "controls.sii"
 $text = [IO.File]::ReadAllText($path)
 
-# HeadTracker'in joyN adi: mevcut look baglantisindan (j_look_lr `joy2.rx`)
+# Lookie'nin joyN adi: mevcut look baglantisindan (j_look_lr `joy2.rx`)
 # ya da daha once bu betigin yazdigi trackiryaw satirindan al.
 if (-not $Joy) {
   if ($text -match 'input j_look_lr `(joy\d*)\.rx`') { $Joy = $Matches[1] }
   elseif ($text -match 'mix trackiryaw `-?\(?(joy\d*)\.rx') { $Joy = $Matches[1] }
-  else { throw "HeadTracker eksenini bulamadim. Oyunda once Look left/right'i cihazin RX eksenine bagla ya da -Joy joy2 ver." }
+  else { throw "Lookie eksenini bulamadim. Oyunda once Look left/right'i cihazin RX eksenine bagla ya da -Joy joy2 ver." }
 }
 
 $inv = [Globalization.CultureInfo]::InvariantCulture
@@ -84,5 +86,5 @@ if (-not (Test-Path $bak)) { Copy-Item $path $bak }
 [IO.File]::WriteAllText($path, $text)
 
 Write-Host "Yamalandi: $path"
-Write-Host "  HeadTracker = $Joy, yaw $YawRangeDeg deg, pitch $PitchRangeDeg deg"
+Write-Host "  Lookie = $Joy, yaw $YawRangeDeg deg, pitch $PitchRangeDeg deg"
 Write-Host "  Yedek: $bak"

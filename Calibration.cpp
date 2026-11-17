@@ -4,6 +4,8 @@
 Calibration cal;
 
 static Preferences prefs;
+// Ad alanı projenin eski adından kalma; değiştirilirse cihazlardaki kayıtlı
+// kalibrasyon ve görüş ayarları okunamaz.
 static const char* NS = "headtrack";
 
 void Calibration::load() {

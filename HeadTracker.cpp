@@ -67,7 +67,7 @@ void HeadTracker::begin() {
   Serial.setTxTimeoutMs(0);
   delay(300);
   Serial.println();
-  Serial.println(F("=== HeadTracker ==="));
+  Serial.println(F("=== Lookie ==="));
 
   cal.load();
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// Üst seviye yapıştırıcı: IMU'yu sabit hızda çalıştırır, ortalama
+// Lookie'nin üst seviye yapıştırıcısı: IMU'yu sabit hızda çalıştırır, ortalama
 // referansını tutar, açıları BLE gamepad'e akıtır ve kalibrasyonu seri menü
 // ya da fiziksel butonlar üzerinden sunar (PC gerekmez).
 

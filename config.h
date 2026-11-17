@@ -1,7 +1,7 @@
 #pragma once
 
 // ===========================================================================
-// HeadTracker ayarları
+// Lookie ayarları
 // Kart:  ESP32-C3 Mini / SuperMini  +  GY-87 10DOF
 //        (MPU6050 + QMC5883L/QMC5883P/HMC5883L + BMP180)
 // Çıkış: BLE gamepad (PC'ye Bluetooth joystick olarak görünür)
@@ -141,7 +141,7 @@
 
 // ---- BLE ---------------------------------------------------------------------
 // Windows Bluetooth listesinde görünen ad.
-#define DEVICE_NAME        "HBM HeadTracker"
+#define DEVICE_NAME        "Lookie"
 #define MANUFACTURER_NAME  "HBM"
 
 // ---- Sensör montaj yönü -------------------------------------------------------

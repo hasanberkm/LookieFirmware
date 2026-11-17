@@ -1,4 +1,4 @@
-# HeadTracker kutusu (3D baskı)
+# Lookie kutusu (3D baskı)
 
 ESP32-C3 SuperMini + GY-87 + LiPo + XL6009 + TP4056 için kapaklı, bataryalı,
 kafaya takılan kutu. Ender 3 V2 Neo (0.4 mm nozul, PLA) için desteksiz
@@ -6,16 +6,16 @@ basılacak şekilde tasarlandı.
 
 | Dosya | Açıklama |
 |---|---|
-| `headtracker_case.scad` | Parametrik OpenSCAD kaynağı (`part = "box" / "lid" / "caps" / "assembly"`) |
-| `headtracker_box.stl` | Kutu (ağzı yukarı, baskı yönünde) |
-| `headtracker_lid.stl` | Kapak (üst yüzü tablada, baskı yönünde) |
-| `headtracker_caps.stl` | 2 buton başlığı (flanş tablada) |
+| `lookie_case.scad` | Parametrik OpenSCAD kaynağı (`part = "box" / "lid" / "caps" / "assembly"`) |
+| `lookie_box.stl` | Kutu (ağzı yukarı, baskı yönünde) |
+| `lookie_lid.stl` | Kapak (üst yüzü tablada, baskı yönünde) |
+| `lookie_caps.stl` | 2 buton başlığı (flanş tablada) |
 | `preview_*.png` | Önizlemeler (montaj, kutu önden/arkadan, kapak içi/üstü) |
 
 STL'ler doğrudan `.scad` dosyasından OpenSCAD 2026.11.14 (Manifold) ile üretildi;
 üçü de kapalı/manifold. Ölçü değiştirirsen STL'leri OpenSCAD'de yeniden
 dışa aktar (F6 → Export STL) ya da:
-`openscad -D "part=\"box\"" -o headtracker_box.stl headtracker_case.scad`
+`openscad -D "part=\"box\"" -o lookie_box.stl lookie_case.scad`
 
 ## Dış ölçüler
 

@@ -1,5 +1,5 @@
 // =====================================================================
-//  HeadTracker kutusu  (ESP32-C3 SuperMini + GY-87 + LiPo + XL6009)
+//  Lookie kutusu  (ESP32-C3 SuperMini + GY-87 + LiPo + XL6009)
 //  Parametrik OpenSCAD kaynağı.  Birim: mm.
 //
 //  part = "box" | "lid" | "caps" | "assembly"

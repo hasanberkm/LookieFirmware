@@ -13,7 +13,7 @@ public:
   bool connected();
 
   // yaw/roll merkeze göre derece; pitch zaten eksen değeri (-1..1, ofset
-  // ve hassasiyet HeadTracker'da uygulanmış).
+  // ve hassasiyet HeadTracker sınıfında uygulanmış).
   void send(float yaw, float pitchAxis, float roll);
 };
 
