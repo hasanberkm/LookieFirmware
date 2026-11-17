@@ -1,8 +1,12 @@
-# HeadTracker
+<p align="center">
+  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
+</p>
+
+# Lookie
 
 **English** | [Türkçe](README.tr.md)
 
-HeadTracker is a do-it-yourself head tracker for driving and flight simulators.
+Lookie is a do-it-yourself head tracker for driving and flight simulators.
 It is built from an **ESP32-C3** microcontroller and a **GY-87 (MPU6050)** motion
 sensor board. The PC recognizes the device as a standard **Bluetooth gamepad**, so
 you do not need to install any software on the PC. You only need to bind the
@@ -55,8 +59,9 @@ sits tilted on a headband or a cap.
   sensitivity or to reset these settings.
 - Settings and calibration values are stored in flash memory and survive a power
   cycle.
-- The device can optionally run on a battery. The [`enclosure/`](enclosure/)
-  folder contains a case design that you can print on a 3D printer.
+- The device runs on a rechargeable Li-Po battery and charges over USB-C. The
+  [`enclosure/`](enclosure/) folder contains a case design that you can print on
+  a 3D printer.
 - A helper script makes the camera in ETS2 and ATS follow the head one to one,
   using absolute angles.
 
@@ -64,37 +69,69 @@ sits tilted on a headband or a cap.
 
 ### Bill of materials
 
-| Part | Description |
-|---|---|
-| ESP32-C3 SuperMini or ESP32-C3 Mini | This is the main controller. The onboard LED on GPIO8 is used for feedback and lights up when the pin is LOW. |
-| GY-87 10DOF sensor board | The firmware uses the MPU6050 on this board. The magnetometer (QMC5883L, QMC5883P or HMC5883L) is optional and disabled by default. The BMP180 barometer is not used. |
-| 2 momentary push buttons | One button recenters the view and the other adjusts it. Both buttons connect to GND and use the internal pull-up resistors. |
-| Battery circuit (optional) | The circuit consists of a 3.7 V LiPo cell, a TP4056 USB-C charger, an XL6009 boost converter and a slide switch. [`enclosure/README.md`](enclosure/README.md) describes it in detail (in Turkish). |
+| Qty | Part | Purpose |
+|---|---|---|
+| 1 | 3.7 V 1000 mAh Li-Po battery | It powers the device. |
+| 1 | TP4056 Type-C charging module | It charges the battery over USB-C and protects it against over-discharge. |
+| 1 | XL6009 DC-DC boost converter | It raises the battery voltage to the 5.0 V that the ESP32-C3 board expects. |
+| 1 | 220 µF 16 V electrolytic capacitor | It smooths the 5 V supply at the input of the ESP32-C3 board. |
+| 1 | On/off switch | It disconnects the battery from the rest of the circuit. |
+| 2 | Push buttons | One button recenters the view and the other adjusts it. Both use the internal pull-up resistors, so no external resistors are needed. |
+| 1 | ESP32-C3 Mini | This is the main controller. On most boards the onboard LED is connected to GPIO8 and lights up when the pin is LOW; the firmware uses it for feedback. |
+| 1 | MPU6050 + HMC5883L/QMC5883 + BMP180 (10DOF) sensor board | This board is sold as GY-87. The firmware uses the MPU6050. The magnetometer is optional and disabled by default, and the BMP180 barometer is not used. |
 
-### Wiring
+### Wiring diagram
 
-| GY-87 | ESP32-C3 |
-|---|---|
-| VCC | 3V3 |
-| GND | GND |
-| SDA | GPIO2 |
-| SCL | GPIO3 |
+<p align="center">
+  <img src="assets/wiring.svg" alt="Lookie wiring diagram" width="900">
+</p>
 
-| Button / LED | ESP32-C3 |
-|---|---|
-| Recenter button | The button connects GPIO5 to GND. |
-| Adjust button | The button connects GPIO6 to GND. |
-| Status LED | The onboard LED on GPIO8 is used. |
+**Power circuit**
+
+| From | To | Note |
+|---|---|---|
+| Li-Po (+) | TP4056 B+ | |
+| Li-Po (−) | TP4056 B− | |
+| TP4056 OUT+ | On/off switch → XL6009 IN+ | The switch interrupts the positive line. |
+| TP4056 OUT− | XL6009 IN− | |
+| XL6009 OUT+ | ESP32-C3 5V | Set the output to 5.0 V before you connect it. |
+| XL6009 OUT− | ESP32-C3 GND | |
+| 220 µF capacitor (+) / (−) | ESP32-C3 5V / GND | Pay attention to the polarity of the capacitor. |
+
+**Sensor and buttons**
+
+| From | To | Note |
+|---|---|---|
+| Sensor VCC | ESP32-C3 3V3 | The sensor board is powered from the 3.3 V output of the ESP32-C3. |
+| Sensor GND | ESP32-C3 GND | |
+| Sensor SDA | ESP32-C3 GPIO2 | I2C data line. |
+| Sensor SCL | ESP32-C3 GPIO3 | I2C clock line. |
+| Recenter button | ESP32-C3 GPIO5 and GND | |
+| Adjust button | ESP32-C3 GPIO6 and GND | |
+
+All GND points are connected together.
+
+> [!WARNING]
+> - Use a multimeter to set the XL6009 output to **5.0 V** before you connect it
+>   to the ESP32-C3. A higher voltage can damage the board.
+> - **Never plug a USB cable into the ESP32-C3 while the switch is on.** The 5 V
+>   from USB would then meet the output of the XL6009. Turn the switch off before
+>   you connect the board to a computer for programming.
+> - Charge the battery only through the USB-C port of the TP4056, and keep the
+>   switch off while it is charging.
 
 You can change the pin assignments with the `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` and `STATUS_LED_PIN` settings in
 [`config.h`](config.h). Setting a button pin to `-1` disables that button.
 
-On the GY-87 board, the magnetometer and the barometer are connected to the
+On the sensor board, the magnetometer and the barometer are connected to the
 auxiliary I2C bus of the MPU6050. At boot, the firmware enables the **I2C bypass**
 mode of the MPU6050 so that it can reach these sensors over the main bus. If the
 magnetometer is enabled but cannot be found, the firmware scans the I2C bus and
 prints every address that responds.
+
+The [`enclosure/`](enclosure/) folder contains a 3D-printable case for all of these
+parts. Its assembly guide is written in Turkish.
 
 ## Installation
 
@@ -117,7 +154,9 @@ The `Wire` and `Preferences` libraries are included with the ESP32 core.
 2. Install the libraries listed above from the Library Manager.
 3. Select **ESP32C3 Dev Module** as the board.
 4. Set **USB CDC On Boot** to **Enabled** so that you can see the serial output.
-5. Open `HeadTracker.ino` and upload it to the board.
+5. Open `Lookie.ino` and upload it to the board. The Arduino IDE requires the
+   sketch folder to have the same name as the `.ino` file, so the folder must be
+   named `Lookie`.
 
 ### Uploading with arduino-cli
 
@@ -144,7 +183,7 @@ arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
    it never finds a still moment, it uses the value that was previously saved with
    the serial `g` command.
 2. The device centers itself automatically after about 3 seconds.
-3. Pair **"HBM HeadTracker"** in the Windows Bluetooth settings. You can change
+3. Pair **"Lookie"** in the Windows Bluetooth settings. You can change
    this name with the `DEVICE_NAME` setting in `config.h`.
 4. Put the device on, look straight ahead and press the recenter button once.
 
@@ -266,7 +305,7 @@ between 20 and 30 or make the window narrower.
 
 | Setting | Description |
 |---|---|
-| `I2C_SDA`, `I2C_SCL`, `*_BTN_PIN`, `STATUS_LED_PIN` | These settings define the sensor, button and LED pins. The default assignments are listed in the [Wiring](#wiring) section. |
+| `I2C_SDA`, `I2C_SCL`, `*_BTN_PIN`, `STATUS_LED_PIN` | These settings define the sensor, button and LED pins. The default assignments are listed in the [Wiring diagram](#wiring-diagram) section. |
 | `DEVICE_NAME`, `MANUFACTURER_NAME` | These settings define the name that appears in the Bluetooth settings. |
 | `IMU_MAP_X`, `IMU_MAP_Y`, `IMU_MAP_Z` | These settings rotate the sensor axes from the mounting orientation of the board into the head frame. The values `+1`, `+2` and `+3` stand for the +X, +Y and +Z axes, and negative values stand for the opposite directions. The mapping must be a proper rotation, so if you swap two axes, you also need to reverse the sign of one of them. |
 | `HEAD_RIGHT_AXIS` | This setting defines the sensor axis that points to the wearer's right. The firmware uses this axis to calculate the forward direction during a recenter. |
@@ -369,7 +408,7 @@ debugging. Normal use does not require the serial port.
 
 | File | Contents |
 |---|---|
-| [`HeadTracker.ino`](HeadTracker.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
+| [`Lookie.ino`](Lookie.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
 | [`HeadTracker.cpp`](HeadTracker.cpp) | This file contains the fixed-rate main loop, recentering, chair compensation, the buttons and the serial menu. |
 | [`IMU.cpp`](IMU.cpp) | This file reads the MPU6050 and the magnetometer, configures the I2C bypass, runs the Madgwick 6DOF filter and tracks the gyro bias. |
 | [`Calibration.cpp`](Calibration.cpp) | This file stores the gyro bias, the magnetometer calibration and the up-down view settings in flash memory. |

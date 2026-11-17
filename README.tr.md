@@ -1,8 +1,12 @@
-# HeadTracker
+<p align="center">
+  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
+</p>
+
+# Lookie
 
 [English](README.md) | **Türkçe**
 
-HeadTracker, sürüş ve uçuş simülatörleri için geliştirilmiş, kendin yapabileceğin
+Lookie, sürüş ve uçuş simülatörleri için geliştirilmiş, kendin yapabileceğin
 bir kafa takip cihazıdır. Cihaz bir **ESP32-C3** mikrodenetleyici ve bir
 **GY-87 (MPU6050)** hareket sensörü kartından oluşur. Bilgisayar cihazı standart
 bir **Bluetooth gamepad** olarak tanır; bu nedenle bilgisayara ek bir yazılım
@@ -54,8 +58,9 @@ hareketi doğru şekilde algılanır.
   bilgisayara ihtiyaç duyulmaz.
 - Ayarlar ve kalibrasyon değerleri flash bellekte saklanır ve cihaz kapatıldığında
   kaybolmaz.
-- Cihaz isteğe bağlı olarak pille çalışabilir. [`enclosure/`](enclosure/) klasörü
-  3D yazıcıda basılabilen bir kutu tasarımı içerir.
+- Cihaz şarj edilebilir bir Li-Po pille çalışır ve USB-C üzerinden şarj edilir.
+  [`enclosure/`](enclosure/) klasörü 3D yazıcıda basılabilen bir kutu tasarımı
+  içerir.
 - Yardımcı bir betik, ETS2 ve ATS'de kameranın kafayı bire bir (mutlak açıyla)
   takip etmesini sağlar.
 
@@ -63,37 +68,69 @@ hareketi doğru şekilde algılanır.
 
 ### Malzeme listesi
 
-| Parça | Açıklama |
-|---|---|
-| ESP32-C3 SuperMini ya da ESP32-C3 Mini | Ana denetleyicidir. Kartın GPIO8'e bağlı dahili LED'i geri bildirim için kullanılır ve LOW seviyesinde yanar. |
-| GY-87 10DOF sensör kartı | Firmware bu karttaki MPU6050'yi kullanır. Manyetometre (QMC5883L, QMC5883P ya da HMC5883L) isteğe bağlıdır ve varsayılan olarak kapalıdır. BMP180 barometre kullanılmaz. |
-| 2 adet momentary buton | Biri ortalama, diğeri ayar butonudur. Butonlar GND'ye bağlanır ve dahili pull-up dirençleri kullanılır. |
-| Pil devresi (isteğe bağlı) | 3,7 V LiPo pil, TP4056 USB-C şarj modülü, XL6009 yükseltici modül ve sürgülü anahtardan oluşur. Ayrıntılar [`enclosure/README.md`](enclosure/README.md) dosyasında anlatılmaktadır. |
+| Adet | Parça | Görevi |
+|---|---|---|
+| 1 | 3,7 V 1000 mAh Li-Po pil | Cihazı besler. |
+| 1 | TP4056 Type-C şarj modülü | Pili USB-C üzerinden şarj eder ve aşırı boşalmaya karşı korur. |
+| 1 | XL6009 DC-DC voltaj yükseltici regülatör | Pil gerilimini ESP32-C3 kartının beklediği 5,0 V'a yükseltir. |
+| 1 | 220 µF 16 V elektrolitik kondansatör | ESP32-C3 kartının girişindeki 5 V beslemeyi dengeler. |
+| 1 | On/Off anahtar | Pili devrenin geri kalanından ayırır. |
+| 2 | Buton | Biri görüşü ortalar, diğeri ayar butonudur. Dahili pull-up dirençleri kullanıldığı için harici direnç gerekmez. |
+| 1 | ESP32-C3 Mini | Ana denetleyicidir. Çoğu kartta dahili LED GPIO8'e bağlıdır ve pin LOW seviyesindeyken yanar; firmware bu LED'i geri bildirim için kullanır. |
+| 1 | MPU6050 + HMC5883L/QMC5883 + BMP180 (10DOF) sensör kartı | Bu kart GY-87 adıyla satılır. Firmware MPU6050'yi kullanır. Manyetometre isteğe bağlıdır ve varsayılan olarak kapalıdır; BMP180 barometre kullanılmaz. |
 
 ### Bağlantı şeması
 
-| GY-87 | ESP32-C3 |
-|---|---|
-| VCC | 3V3 |
-| GND | GND |
-| SDA | GPIO2 |
-| SCL | GPIO3 |
+<p align="center">
+  <img src="assets/wiring.svg" alt="Lookie bağlantı şeması" width="900">
+</p>
 
-| Buton / LED | ESP32-C3 |
-|---|---|
-| Ortalama butonu | GPIO5 ile GND arasına bağlanır. |
-| Ayar butonu | GPIO6 ile GND arasına bağlanır. |
-| Durum LED'i | Kart üzerindeki GPIO8 LED'i kullanılır. |
+**Güç devresi**
+
+| Nereden | Nereye | Not |
+|---|---|---|
+| Li-Po (+) | TP4056 B+ | |
+| Li-Po (−) | TP4056 B− | |
+| TP4056 OUT+ | On/Off anahtar → XL6009 IN+ | Anahtar artı hattını keser. |
+| TP4056 OUT− | XL6009 IN− | |
+| XL6009 OUT+ | ESP32-C3 5V | Bağlamadan önce çıkışı 5,0 V'a ayarlayın. |
+| XL6009 OUT− | ESP32-C3 GND | |
+| 220 µF kondansatör (+) / (−) | ESP32-C3 5V / GND | Kondansatörün kutuplarına dikkat edin. |
+
+**Sensör ve butonlar**
+
+| Nereden | Nereye | Not |
+|---|---|---|
+| Sensör VCC | ESP32-C3 3V3 | Sensör kartı ESP32-C3'ün 3,3 V çıkışından beslenir. |
+| Sensör GND | ESP32-C3 GND | |
+| Sensör SDA | ESP32-C3 GPIO2 | I2C veri hattıdır. |
+| Sensör SCL | ESP32-C3 GPIO3 | I2C saat hattıdır. |
+| Ortalama butonu | ESP32-C3 GPIO5 ve GND | |
+| Ayar butonu | ESP32-C3 GPIO6 ve GND | |
+
+Bütün GND noktaları birbirine bağlanır.
+
+> [!WARNING]
+> - XL6009'un çıkışını ESP32-C3'e bağlamadan önce multimetreyle **5,0 V'a**
+>   ayarlayın. Daha yüksek bir gerilim kartı bozabilir.
+> - **Anahtar açıkken ESP32-C3'e asla USB kablosu takmayın.** Bu durumda USB'den
+>   gelen 5 V ile XL6009'un çıkışı karşı karşıya gelir. Kartı programlamak için
+>   bilgisayara bağlamadan önce anahtarı kapatın.
+> - Pili yalnızca TP4056'nın USB-C girişinden şarj edin ve şarj sırasında anahtarı
+>   kapalı tutun.
 
 Pin atamalarını [`config.h`](config.h) dosyasındaki `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` ve `STATUS_LED_PIN` ayarlarıyla
 değiştirebilirsiniz. Bir buton pinini `-1` yaptığınızda o buton devre dışı kalır.
 
-GY-87 kartında manyetometre ve barometre, MPU6050'nin yardımcı I2C hattına
+Sensör kartında manyetometre ve barometre, MPU6050'nin yardımcı I2C hattına
 bağlıdır. Firmware açılışta MPU6050'nin **I2C bypass** modunu etkinleştirerek bu
 sensörlere ana hat üzerinden erişir. Manyetometre etkinleştirilmiş ancak
 bulunamamışsa firmware I2C hattını tarar ve yanıt veren adresleri seri porta
 yazar.
+
+[`enclosure/`](enclosure/) klasörü bu parçaların hepsini taşıyan, 3D yazıcıda
+basılabilen bir kutu içerir. Montaj rehberi bu klasördeki README dosyasındadır.
 
 ## Kurulum
 
@@ -117,7 +154,9 @@ Proje aşağıdaki yazılım sürümleriyle test edilmiştir:
 3. Kart olarak **ESP32C3 Dev Module** seçin.
 4. Seri port çıktısını görebilmek için **USB CDC On Boot** seçeneğini
    **Enabled** yapın.
-5. `HeadTracker.ino` dosyasını açın ve karta yükleyin.
+5. `Lookie.ino` dosyasını açın ve karta yükleyin. Arduino IDE, sketch
+   klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle klasörün
+   adı `Lookie` olmalıdır.
 
 ### arduino-cli ile yükleme
 
@@ -143,7 +182,7 @@ arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
    algılarsa kalibrasyonu tekrarlar. Hiç sabit bir an bulamazsa daha önce seri
    port `g` komutuyla kaydedilmiş değeri kullanır.
 2. Cihaz yaklaşık 3 saniye sonra kendiliğinden ortalanır.
-3. Windows Bluetooth ayarlarından **"HBM HeadTracker"** cihazını eşleştirin. Bu
+3. Windows Bluetooth ayarlarından **"Lookie"** cihazını eşleştirin. Bu
    ad `config.h` dosyasındaki `DEVICE_NAME` ayarıyla değiştirilebilir.
 4. Cihazı başınıza takın, düz karşıya bakın ve ortalama butonuna bir kez basın.
 
@@ -368,7 +407,7 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 
 | Dosya | İçerik |
 |---|---|
-| [`HeadTracker.ino`](HeadTracker.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
+| [`Lookie.ino`](Lookie.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
 | [`HeadTracker.cpp`](HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
 | [`IMU.cpp`](IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
 | [`Calibration.cpp`](Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 260" width="930" height="260" role="img" aria-label="Lookie">
+  <title>Lookie</title>
+  <!-- Renkler hem açık hem koyu zeminde okunacak şekilde seçildi. -->
+
+  <!-- İkon (512 x 512 tasarım, yarı boyutta) -->
+  <g transform="translate(0 2) scale(0.5)">
+    <rect width="512" height="512" rx="116" fill="#14B8A6"/>
+    <!-- Kafa bandı ve üstündeki cihaz -->
+    <path d="M116 270 A140 140 0 0 1 396 270" fill="none" stroke="#0F766E" stroke-width="28" stroke-linecap="round"/>
+    <rect x="210" y="104" width="92" height="50" rx="17" fill="#0F766E"/>
+    <circle cx="282" cy="129" r="8" fill="#FDE68A"/>
+    <!-- Yana bakan gözler -->
+    <ellipse cx="204" cy="304" rx="48" ry="56" fill="#FFFFFF"/>
+    <ellipse cx="308" cy="304" rx="48" ry="56" fill="#FFFFFF"/>
+    <circle cx="224" cy="300" r="23" fill="#134E4A"/>
+    <circle cx="328" cy="300" r="23" fill="#134E4A"/>
+    <circle cx="231" cy="292" r="7" fill="#FFFFFF"/>
+    <circle cx="335" cy="292" r="7" fill="#FFFFFF"/>
+    <!-- Gülümseme -->
+    <path d="M234 386 Q256 402 278 386" fill="none" stroke="#134E4A" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <!-- Yazı: "Lookie", iki "o" yana bakan gözler -->
+  <g transform="translate(250 0)">
+    <g fill="none" stroke="#14B8A6" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 50 V210 H140"/>
+      <circle cx="208" cy="165" r="45" fill="#FFFFFF"/>
+      <circle cx="318" cy="165" r="45" fill="#FFFFFF"/>
+      <path d="M398 50 V210"/>
+      <path d="M398 170 L458 120"/>
+      <path d="M420 152 L462 210"/>
+      <path d="M508 120 V210"/>
+      <path d="M555 165 H645 A45 45 0 1 0 632 197"/>
+    </g>
+    <circle cx="228" cy="160" r="19" fill="#134E4A"/>
+    <circle cx="338" cy="160" r="19" fill="#134E4A"/>
+    <circle cx="234" cy="153" r="5" fill="#FFFFFF"/>
+    <circle cx="344" cy="153" r="5" fill="#FFFFFF"/>
+    <circle cx="508" cy="76" r="15" fill="#14B8A6"/>
+  </g>
+</svg>

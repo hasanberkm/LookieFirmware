@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-label="Lookie wiring diagram">
+  <title>Lookie wiring diagram</title>
+  <style>
+    text { font-family: "Segoe UI", Helvetica, Arial, sans-serif; fill: #1F2937; }
+    .title { font-size: 17px; font-weight: 700; }
+    .sub   { font-size: 13px; fill: #4B5563; }
+    .pin   { font-size: 13px; font-weight: 600; }
+    .note  { font-size: 12px; fill: #6B7280; }
+    .box   { fill: #F0FDFA; stroke: #0F766E; stroke-width: 2; }
+    .pwr   { fill: none; stroke: #DC2626; stroke-width: 3; stroke-linejoin: round; }
+    .gnd   { fill: none; stroke: #1F2937; stroke-width: 3; stroke-linejoin: round; }
+    .sig   { fill: none; stroke: #2563EB; stroke-width: 3; stroke-linejoin: round; }
+    .v33   { fill: none; stroke: #EA580C; stroke-width: 3; stroke-linejoin: round; }
+    .dot   { stroke: none; }
+  </style>
+
+  <!-- Zemin: açık ve koyu temada okunur kalsın diye beyaz -->
+  <rect width="1000" height="640" rx="18" fill="#FFFFFF"/>
+
+  <!-- ===================== GÜÇ HATTI ===================== -->
+
+  <!-- Li-Po -->
+  <rect class="box" x="30" y="60" width="150" height="120" rx="10"/>
+  <text class="title" x="105" y="98" text-anchor="middle">Li-Po</text>
+  <text class="sub" x="105" y="120" text-anchor="middle">3.7 V 1000 mAh</text>
+  <text class="pin" x="168" y="99" text-anchor="end">+</text>
+  <text class="pin" x="168" y="149" text-anchor="end">−</text>
+
+  <!-- TP4056 -->
+  <rect class="box" x="240" y="40" width="170" height="160" rx="10"/>
+  <text class="title" x="325" y="80" text-anchor="middle">TP4056</text>
+  <text class="sub" x="325" y="125" text-anchor="middle">Type-C charger</text>
+  <text class="pin" x="250" y="99">B+</text>
+  <text class="pin" x="250" y="149">B−</text>
+  <text class="pin" x="400" y="99" text-anchor="end">OUT+</text>
+  <text class="pin" x="400" y="149" text-anchor="end">OUT−</text>
+  <text class="note" x="325" y="188" text-anchor="middle">USB-C: charging</text>
+
+  <!-- XL6009 -->
+  <rect class="box" x="630" y="40" width="170" height="160" rx="10"/>
+  <text class="title" x="715" y="80" text-anchor="middle">XL6009</text>
+  <text class="sub" x="715" y="125" text-anchor="middle">boost → 5.0 V</text>
+  <text class="pin" x="640" y="99">IN+</text>
+  <text class="pin" x="640" y="149">IN−</text>
+  <text class="pin" x="790" y="99" text-anchor="end">OUT+</text>
+  <text class="pin" x="790" y="149" text-anchor="end">OUT−</text>
+  <text class="note" x="715" y="188" text-anchor="middle">set to 5.0 V first</text>
+
+  <!-- Li-Po -> TP4056 -->
+  <path class="pwr" d="M180 95 H240"/>
+  <path class="gnd" d="M180 145 H240"/>
+
+  <!-- TP4056 OUT+ -> ON/OFF -> XL6009 IN+ -->
+  <path class="pwr" d="M410 95 H480"/>
+  <path class="pwr" d="M560 95 H630"/>
+  <circle cx="480" cy="95" r="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <circle cx="560" cy="95" r="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+  <path class="pwr" d="M484 92 L552 66"/>
+  <text class="pin" x="520" y="56" text-anchor="middle">ON/OFF</text>
+  <!-- TP4056 OUT- -> XL6009 IN- -->
+  <path class="gnd" d="M410 145 H630"/>
+
+  <!-- XL6009 OUT+ -> ESP32 5V  (5 V hattı) -->
+  <path class="pwr" d="M800 95 H910 V270 H820 V310"/>
+  <!-- XL6009 OUT- -> ESP32 GND -->
+  <path class="gnd" d="M800 145 H860 V250 H770 V310"/>
+
+  <!-- 220 µF 16V: 5 V hattı ile GND arası -->
+  <circle class="dot" cx="910" cy="190" r="5" fill="#DC2626"/>
+  <path class="pwr" d="M910 190 H955 V222"/>
+  <path d="M937 222 H973" stroke="#1F2937" stroke-width="3"/>
+  <path d="M937 234 Q955 226 973 234" fill="none" stroke="#1F2937" stroke-width="3"/>
+  <text class="pin" x="930" y="219" text-anchor="end">+</text>
+  <path class="gnd" d="M955 232 V262"/>
+  <path d="M941 262 H969 M946 269 H964 M951 276 H959" stroke="#1F2937" stroke-width="3"/>
+  <text class="pin" x="955" y="300" text-anchor="middle">220 µF</text>
+  <text class="sub" x="955" y="316" text-anchor="middle">16 V</text>
+
+  <!-- ===================== ESP32-C3 ===================== -->
+  <rect class="box" x="560" y="310" width="300" height="210" rx="10"/>
+  <text class="title" x="710" y="400" text-anchor="middle">ESP32-C3 Mini</text>
+  <text class="note" x="710" y="420" text-anchor="middle">USB-C: programming</text>
+  <text class="note" x="710" y="436" text-anchor="middle">onboard LED: GPIO8</text>
+  <text class="pin" x="820" y="332" text-anchor="middle">5V</text>
+  <text class="pin" x="770" y="332" text-anchor="middle">GND</text>
+  <text class="pin" x="570" y="355">3V3</text>
+  <text class="pin" x="570" y="390">GND</text>
+  <text class="pin" x="570" y="425">GPIO3</text>
+  <text class="pin" x="570" y="460">GPIO2</text>
+  <text class="pin" x="660" y="510" text-anchor="middle">GPIO5</text>
+  <text class="pin" x="760" y="510" text-anchor="middle">GPIO6</text>
+
+  <!-- ===================== GY-87 ===================== -->
+  <rect class="box" x="40" y="320" width="250" height="170" rx="10"/>
+  <text class="title" x="130" y="365" text-anchor="middle">GY-87</text>
+  <text class="sub" x="130" y="385" text-anchor="middle">10DOF sensor</text>
+  <text class="note" x="130" y="405" text-anchor="middle">MPU6050</text>
+  <text class="note" x="130" y="421" text-anchor="middle">HMC5883L / QMC5883</text>
+  <text class="note" x="130" y="437" text-anchor="middle">BMP180</text>
+  <text class="pin" x="280" y="355" text-anchor="end">VCC</text>
+  <text class="pin" x="280" y="390" text-anchor="end">GND</text>
+  <text class="pin" x="280" y="425" text-anchor="end">SCL</text>
+  <text class="pin" x="280" y="460" text-anchor="end">SDA</text>
+
+  <!-- GY-87 -> ESP32 -->
+  <path class="v33" d="M290 350 H560"/>
+  <path class="gnd" d="M290 385 H560"/>
+  <path class="sig" d="M290 420 H560"/>
+  <path class="sig" d="M290 455 H560"/>
+  <text class="note" x="425" y="342" text-anchor="middle">3.3 V</text>
+  <text class="note" x="425" y="412" text-anchor="middle">I2C SCL</text>
+  <text class="note" x="425" y="447" text-anchor="middle">I2C SDA</text>
+
+  <!-- ===================== BUTONLAR ===================== -->
+  <!-- GPIO5 -> Recenter -> GND -->
+  <path class="sig" d="M660 520 V560 H600"/>
+  <circle cx="600" cy="560" r="4" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+  <circle cx="540" cy="560" r="4" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+  <path d="M600 545 H540 M570 545 V535" stroke="#1F2937" stroke-width="3" fill="none"/>
+  <path class="gnd" d="M536 560 H500 V585"/>
+  <path d="M486 585 H514 M491 592 H509 M496 599 H504" stroke="#1F2937" stroke-width="3"/>
+  <text class="pin" x="570" y="590" text-anchor="middle">Recenter</text>
+
+  <!-- GPIO6 -> Adjust -> GND -->
+  <path class="sig" d="M760 520 V560 H820"/>
+  <circle cx="820" cy="560" r="4" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+  <circle cx="880" cy="560" r="4" fill="#FFFFFF" stroke="#1F2937" stroke-width="3"/>
+  <path d="M820 545 H880 M850 545 V535" stroke="#1F2937" stroke-width="3" fill="none"/>
+  <path class="gnd" d="M884 560 H920 V585"/>
+  <path d="M906 585 H934 M911 592 H929 M916 599 H924" stroke="#1F2937" stroke-width="3"/>
+  <text class="pin" x="850" y="590" text-anchor="middle">Adjust</text>
+
+  <!-- Açıklama -->
+  <path class="pwr" d="M40 560 H70"/><text class="note" x="78" y="564">Battery / 5 V</text>
+  <path class="v33" d="M40 582 H70"/><text class="note" x="78" y="586">3.3 V</text>
+  <path class="gnd" d="M190 560 H220"/><text class="note" x="228" y="564">GND</text>
+  <path class="sig" d="M190 582 H220"/><text class="note" x="228" y="586">Signal</text>
+  <text class="note" x="40" y="616">All GND points are connected together. Buttons use the internal pull-ups.</text>
+</svg>
