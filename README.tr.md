@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="firmware/assets/lookie-logo.svg" alt="Lookie" width="420">
+  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
 </p>
 
 # Lookie
@@ -60,7 +60,7 @@ hareketi doğru şekilde algılanır.
 - Ayarlar ve kalibrasyon değerleri flash bellekte saklanır ve cihaz kapatıldığında
   kaybolmaz.
 - Cihaz şarj edilebilir bir Li-Po pille çalışır ve USB-C üzerinden şarj edilir.
-  [`firmware/enclosure/`](firmware/enclosure/) klasörü 3D yazıcıda basılabilen bir kutu tasarımı
+  [`enclosure/`](enclosure/) klasörü 3D yazıcıda basılabilen bir kutu tasarımı
   içerir.
 - Yardımcı bir betik, ETS2 ve ATS'de kameranın kafayı bire bir (mutlak açıyla)
   takip etmesini sağlar.
@@ -83,7 +83,7 @@ hareketi doğru şekilde algılanır.
 ### Bağlantı şeması
 
 <p align="center">
-  <img src="firmware/assets/wiring.svg" alt="Lookie bağlantı şeması" width="900">
+  <img src="assets/wiring.svg" alt="Lookie bağlantı şeması" width="900">
 </p>
 
 **Güç devresi**
@@ -120,7 +120,7 @@ Bütün GND noktaları birbirine bağlanır.
 > - Pili yalnızca TP4056'nın USB-C girişinden şarj edin ve şarj sırasında anahtarı
 >   kapalı tutun.
 
-Pin atamalarını [`config.h`](firmware/config.h) dosyasındaki `I2C_SDA`, `I2C_SCL`,
+Pin atamalarını [`config.h`](config.h) dosyasındaki `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` ve `STATUS_LED_PIN` ayarlarıyla
 değiştirebilirsiniz. Bir buton pinini `-1` yaptığınızda o buton devre dışı kalır.
 
@@ -130,7 +130,7 @@ sensörlere ana hat üzerinden erişir. Manyetometre etkinleştirilmiş ancak
 bulunamamışsa firmware I2C hattını tarar ve yanıt veren adresleri seri porta
 yazar.
 
-[`firmware/enclosure/`](firmware/enclosure/) klasörü bu parçaların hepsini taşıyan, 3D yazıcıda
+[`enclosure/`](enclosure/) klasörü bu parçaların hepsini taşıyan, 3D yazıcıda
 basılabilen bir kutu içerir. Montaj rehberi bu klasördeki README dosyasındadır.
 
 ## Kurulum
@@ -155,23 +155,27 @@ Proje aşağıdaki yazılım sürümleriyle test edilmiştir:
 3. Kart olarak **ESP32C3 Dev Module** seçin.
 4. Seri port çıktısını görebilmek için **USB CDC On Boot** seçeneğini
    **Enabled** yapın.
-5. `firmware/firmware.ino` dosyasını açın ve karta yükleyin. Arduino IDE,
-   sketch klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle
-   `firmware` klasörünün ve dosyanın adını değiştirmeyin.
+5. `firmware.ino` dosyasını açın ve karta yükleyin. Arduino IDE, sketch
+   klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle klasörün
+   adı `firmware` olmalıdır. Repoyu bu adda bir klasöre klonlayın:
+
+   ```bash
+   git clone https://github.com/hasanberkm/Lookie.git firmware
+   ```
 
 ### arduino-cli ile yükleme
 
 Aşağıdaki komut projeyi derler:
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
+arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
 ```
 
 Aşağıdaki komut derlenen projeyi karta yükler. `COM3` yerine kartın bağlı olduğu
 portu yazın:
 
 ```bash
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
 ```
 
 ## Kullanım
@@ -201,7 +205,7 @@ Ayar butonu basılı olduğu sürece LED yanık kalır.
 
 ## Ayarlar
 
-Bütün ayarlar [`config.h`](firmware/config.h) dosyasında bulunur. Dosyanın ilk bölümü olan
+Bütün ayarlar [`config.h`](config.h) dosyasında bulunur. Dosyanın ilk bölümü olan
 **Kullanıcı ayarları**, kullanıcıların büyük çoğunluğunun değiştirmek
 isteyeceği ayarları içerir. Donanım ve gelişmiş bölümlerindeki ayarları
 değiştirmeniz genellikle gerekmez.
@@ -404,7 +408,7 @@ kamera kafanızı bire bir takip eder.
    bu atamalardan bulur.
 2. Oyunu kapatın. Oyun açıkken yapılan değişiklikleri çıkışta kendi
    ayarlarıyla ezer.
-3. LookieApp klasöründe (`Desktop/`) aşağıdaki komutu çalıştırın:
+3. LookieApp klasöründe aşağıdaki komutu çalıştırın:
 
    ```bash
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
@@ -472,17 +476,17 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 
 | Dosya | İçerik |
 |---|---|
-| [`firmware.ino`](firmware/firmware.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
-| [`HeadTracker.cpp`](firmware/HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
-| [`IMU.cpp`](firmware/IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
-| [`Calibration.cpp`](firmware/Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |
-| [`BleGamepadManager.cpp`](firmware/BleGamepadManager.cpp) | Açıları eksen değerlerine dönüştürür ve Bluetooth raporlarını gönderir. |
-| [`Settings.cpp`](firmware/Settings.cpp) | Cihaz çalışırken değiştirilebilen ayarları tutar ve flash bellekte saklar. |
-| [`AppLink.cpp`](firmware/AppLink.cpp) | Windows uygulamasının kullandığı Bluetooth servisini sağlar. |
-| [`config.h`](firmware/config.h) | Projenin bütün ayarlarını ve çalışırken değiştirilebilen ayarların varsayılan değerlerini içerir. |
+| [`firmware.ino`](firmware.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
+| [`HeadTracker.cpp`](HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
+| [`IMU.cpp`](IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
+| [`Calibration.cpp`](Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |
+| [`BleGamepadManager.cpp`](BleGamepadManager.cpp) | Açıları eksen değerlerine dönüştürür ve Bluetooth raporlarını gönderir. |
+| [`Settings.cpp`](Settings.cpp) | Cihaz çalışırken değiştirilebilen ayarları tutar ve flash bellekte saklar. |
+| [`AppLink.cpp`](AppLink.cpp) | Windows uygulamasının kullandığı Bluetooth servisini sağlar. |
+| [`config.h`](config.h) | Projenin bütün ayarlarını ve çalışırken değiştirilebilen ayarların varsayılan değerlerini içerir. |
 | [LookieApp](https://github.com/hasanberkm/LookieApp) | Windows uygulaması (Python) kendi reposundadır; ETS2/ATS betiği ve bir Windows eksen kalibrasyonu kaydının yedeği de oradadır (`tools/`). |
-| [`firmware/enclosure/`](firmware/enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
-| [`firmware/assets/`](firmware/assets/) | Logoyu ve bağlantı şemasını içerir. |
+| [`enclosure/`](enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
+| [`assets/`](assets/) | Logoyu ve bağlantı şemasını içerir. |
 
 Kaynak koddaki açıklamalar Türkçe yazılmıştır.
 

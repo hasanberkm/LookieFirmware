@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="firmware/assets/lookie-logo.svg" alt="Lookie" width="420">
+  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
 </p>
 
 # Lookie
@@ -61,7 +61,7 @@ sits tilted on a headband or a cap.
 - Settings and calibration values are stored in flash memory and survive a power
   cycle.
 - The device runs on a rechargeable Li-Po battery and charges over USB-C. The
-  [`firmware/enclosure/`](firmware/enclosure/) folder contains a case design that you can print on
+  [`enclosure/`](enclosure/) folder contains a case design that you can print on
   a 3D printer.
 - A helper script makes the camera in ETS2 and ATS follow the head one to one,
   using absolute angles.
@@ -84,7 +84,7 @@ sits tilted on a headband or a cap.
 ### Wiring diagram
 
 <p align="center">
-  <img src="firmware/assets/wiring.svg" alt="Lookie wiring diagram" width="900">
+  <img src="assets/wiring.svg" alt="Lookie wiring diagram" width="900">
 </p>
 
 **Power circuit**
@@ -123,7 +123,7 @@ All GND points are connected together.
 
 You can change the pin assignments with the `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` and `STATUS_LED_PIN` settings in
-[`config.h`](firmware/config.h). Setting a button pin to `-1` disables that button.
+[`config.h`](config.h). Setting a button pin to `-1` disables that button.
 
 On the sensor board, the magnetometer and the barometer are connected to the
 auxiliary I2C bus of the MPU6050. At boot, the firmware enables the **I2C bypass**
@@ -131,7 +131,7 @@ mode of the MPU6050 so that it can reach these sensors over the main bus. If the
 magnetometer is enabled but cannot be found, the firmware scans the I2C bus and
 prints every address that responds.
 
-The [`firmware/enclosure/`](firmware/enclosure/) folder contains a 3D-printable case for all of these
+The [`enclosure/`](enclosure/) folder contains a 3D-printable case for all of these
 parts. Its assembly guide is written in Turkish.
 
 ## Installation
@@ -155,23 +155,27 @@ The `Wire` and `Preferences` libraries are included with the ESP32 core.
 2. Install the libraries listed above from the Library Manager.
 3. Select **ESP32C3 Dev Module** as the board.
 4. Set **USB CDC On Boot** to **Enabled** so that you can see the serial output.
-5. Open `firmware/firmware.ino` and upload it to the board. The Arduino IDE
-   requires the sketch folder to have the same name as the `.ino` file, so do not
-   rename the `firmware` folder or the file.
+5. Open `firmware.ino` and upload it to the board. The Arduino IDE requires the
+   sketch folder to have the same name as the `.ino` file, so the folder must be
+   named `firmware`. Clone the repository into a folder with this name:
+
+   ```bash
+   git clone https://github.com/hasanberkm/Lookie.git firmware
+   ```
 
 ### Uploading with arduino-cli
 
 The following command compiles the project:
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
+arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
 ```
 
 The following command uploads the compiled project to the board. Replace `COM3`
 with the port that the board is connected to:
 
 ```bash
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
 ```
 
 ## Usage
@@ -202,7 +206,7 @@ The LED stays on for as long as the adjust button is held.
 
 ## Configuration
 
-All settings are located in [`config.h`](firmware/config.h). The first section of the
+All settings are located in [`config.h`](config.h). The first section of the
 file, **user settings**, contains the settings that most users will want to
 change. You will rarely need to change the settings in the hardware and advanced
 sections.
@@ -403,7 +407,7 @@ angles, so the camera follows your head one to one.
    device through these bindings.
 2. Close the game. The game overwrites any changes made while it is running when
    it exits.
-3. Run the following command in the LookieApp folder (`Desktop/`):
+3. Run the following command in the LookieApp folder:
 
    ```bash
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
@@ -471,17 +475,17 @@ debugging. Normal use does not require the serial port.
 
 | File | Contents |
 |---|---|
-| [`firmware.ino`](firmware/firmware.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
-| [`HeadTracker.cpp`](firmware/HeadTracker.cpp) | This file contains the fixed-rate main loop, recentering, chair compensation, the buttons and the serial menu. |
-| [`IMU.cpp`](firmware/IMU.cpp) | This file reads the MPU6050 and the magnetometer, configures the I2C bypass, runs the Madgwick 6DOF filter and tracks the gyro bias. |
-| [`Calibration.cpp`](firmware/Calibration.cpp) | This file stores the gyro bias, the magnetometer calibration and the up-down view settings in flash memory. |
-| [`BleGamepadManager.cpp`](firmware/BleGamepadManager.cpp) | This file converts angles into axis values and sends the Bluetooth reports. |
-| [`Settings.cpp`](firmware/Settings.cpp) | This file keeps the settings that can be changed while the device is running and stores them in flash memory. |
-| [`AppLink.cpp`](firmware/AppLink.cpp) | This file provides the Bluetooth service that the Windows app uses. |
-| [`config.h`](firmware/config.h) | This file contains all project settings and the defaults of the runtime settings. |
+| [`firmware.ino`](firmware.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
+| [`HeadTracker.cpp`](HeadTracker.cpp) | This file contains the fixed-rate main loop, recentering, chair compensation, the buttons and the serial menu. |
+| [`IMU.cpp`](IMU.cpp) | This file reads the MPU6050 and the magnetometer, configures the I2C bypass, runs the Madgwick 6DOF filter and tracks the gyro bias. |
+| [`Calibration.cpp`](Calibration.cpp) | This file stores the gyro bias, the magnetometer calibration and the up-down view settings in flash memory. |
+| [`BleGamepadManager.cpp`](BleGamepadManager.cpp) | This file converts angles into axis values and sends the Bluetooth reports. |
+| [`Settings.cpp`](Settings.cpp) | This file keeps the settings that can be changed while the device is running and stores them in flash memory. |
+| [`AppLink.cpp`](AppLink.cpp) | This file provides the Bluetooth service that the Windows app uses. |
+| [`config.h`](config.h) | This file contains all project settings and the defaults of the runtime settings. |
 | [LookieApp](https://github.com/hasanberkm/LookieApp) | The Windows app (Python) is in its own repository, together with the ETS2/ATS script and a backup of a Windows axis calibration entry (`tools/`). |
-| [`firmware/enclosure/`](firmware/enclosure/) | This folder contains the OpenSCAD source and the STL files of the 3D-printable case. |
-| [`firmware/assets/`](firmware/assets/) | This folder contains the logo and the wiring diagram. |
+| [`enclosure/`](enclosure/) | This folder contains the OpenSCAD source and the STL files of the 3D-printable case. |
+| [`assets/`](assets/) | This folder contains the logo and the wiring diagram. |
 
 The comments in the source code are written in Turkish.
 
