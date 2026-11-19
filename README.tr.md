@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
+  <img src="firmware/assets/lookie-logo.svg" alt="Lookie" width="420">
 </p>
 
 # Lookie
@@ -60,7 +60,7 @@ hareketi doğru şekilde algılanır.
 - Ayarlar ve kalibrasyon değerleri flash bellekte saklanır ve cihaz kapatıldığında
   kaybolmaz.
 - Cihaz şarj edilebilir bir Li-Po pille çalışır ve USB-C üzerinden şarj edilir.
-  [`enclosure/`](enclosure/) klasörü 3D yazıcıda basılabilen bir kutu tasarımı
+  [`firmware/enclosure/`](firmware/enclosure/) klasörü 3D yazıcıda basılabilen bir kutu tasarımı
   içerir.
 - Yardımcı bir betik, ETS2 ve ATS'de kameranın kafayı bire bir (mutlak açıyla)
   takip etmesini sağlar.
@@ -83,7 +83,7 @@ hareketi doğru şekilde algılanır.
 ### Bağlantı şeması
 
 <p align="center">
-  <img src="assets/wiring.svg" alt="Lookie bağlantı şeması" width="900">
+  <img src="firmware/assets/wiring.svg" alt="Lookie bağlantı şeması" width="900">
 </p>
 
 **Güç devresi**
@@ -130,7 +130,7 @@ sensörlere ana hat üzerinden erişir. Manyetometre etkinleştirilmiş ancak
 bulunamamışsa firmware I2C hattını tarar ve yanıt veren adresleri seri porta
 yazar.
 
-[`enclosure/`](enclosure/) klasörü bu parçaların hepsini taşıyan, 3D yazıcıda
+[`firmware/enclosure/`](firmware/enclosure/) klasörü bu parçaların hepsini taşıyan, 3D yazıcıda
 basılabilen bir kutu içerir. Montaj rehberi bu klasördeki README dosyasındadır.
 
 ## Kurulum
@@ -352,7 +352,7 @@ yüklemeden, cihaz çalışırken değiştirmenizi sağlar. Uygulama cihazla oyu
 kullandığı Bluetooth bağlantısı üzerinden konuşur; bu nedenle ayrıca bir
 eşleştirme yapmanız gerekmez.
 
-![Lookie uygulaması](assets/app.png)
+![Lookie uygulaması](https://raw.githubusercontent.com/hasanberkm/LookieApp/main/assets/app.png)
 
 ### Uygulamayı çalıştırma
 
@@ -395,7 +395,7 @@ Uygulamanın kendi reposu var:
 
 ETS2 ve ATS'deki joystick "Look" eksenleri kameranın açısını değil, dönüş hızını
 kontrol eder. Bu nedenle kafanız birkaç derece dönük kaldığında kamera durmadan
-dönmeye devam eder. [`tools/ets2-headtracking.ps1`](tools/ets2-headtracking.ps1)
+dönmeye devam eder. [`tools/ets2-headtracking.ps1`](https://github.com/hasanberkm/LookieApp/blob/main/tools/ets2-headtracking.ps1)
 betiği cihazı oyunun TrackIR girişine bağlar. Bu giriş mutlak açı beklediği için
 kamera kafanızı bire bir takip eder.
 
@@ -404,7 +404,7 @@ kamera kafanızı bire bir takip eder.
    bu atamalardan bulur.
 2. Oyunu kapatın. Oyun açıkken yapılan değişiklikleri çıkışta kendi
    ayarlarıyla ezer.
-3. Proje klasöründe aşağıdaki komutu çalıştırın:
+3. LookieApp klasöründe (`Desktop/`) aşağıdaki komutu çalıştırın:
 
    ```bash
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
@@ -465,7 +465,7 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 | Yukarı-aşağı ekseni en küçük baş çevirmede uç değere sıçrıyor. | Kart, `IMU_MAP_*` ayarlarının beklediğinden farklı bir yönde monte edilmiştir ve sağ-sol hareketi yukarı-aşağı formülüne düşmektedir. `DEBUG_SERIAL 1` ayarıyla seri porttaki `G:` değerlerini izleyin ve her gerçek harekette hangi ham gyro ekseninin değiştiğini belirleyin. Ardından `IMU_MAP_X/Y/Z` ayarlarını düzeltin. İki ekseni yer değiştirirken birinin işaretini de çevirmeniz gerekir (örneğin `1, -3, 2`). Yalnızca yer değiştirmek (`1, 3, 2`) bir ayna görüntüsü oluşturur ve yukarı-aşağı eksenini bozar. Bu ayar yeniden kalibrasyon gerektirmez. |
 | Başı eğmek yatırma hareketi olarak algılanıyor. | `HEAD_RIGHT_AXIS` ayarı yanlış eksene işaret etmektedir. |
 | Oyunda bir bakış yönü ters çalışıyor. | `YAW_INVERT`, `PITCH_INVERT` ya da `ROLL_INVERT` ayarını değiştirin. ETS2 betiğini kullanıyorsanız betiği `-InvertYaw` ya da `-InvertPitch` parametresiyle yeniden çalıştırın. |
-| Seri porttaki açılar doğru olduğu halde bir eksen uç değere vuruyor. | Windows'ta eski ve dar aralıklı bir eksen kalibrasyonu kayıtlıdır. `joy.cpl` penceresinde cihazın Özellikler → Ayarlar sekmesini açın ve "Varsayılana sıfırla" düğmesine basın. Kalibrasyon `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` anahtarında saklanır. [`tools/joy-calibration-backup.reg`](tools/joy-calibration-backup.reg) dosyası, geliştiricinin önceki kaydının başvuru amaçlı bir yedeğidir. |
+| Seri porttaki açılar doğru olduğu halde bir eksen uç değere vuruyor. | Windows'ta eski ve dar aralıklı bir eksen kalibrasyonu kayıtlıdır. `joy.cpl` penceresinde cihazın Özellikler → Ayarlar sekmesini açın ve "Varsayılana sıfırla" düğmesine basın. Kalibrasyon `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` anahtarında saklanır. [`tools/joy-calibration-backup.reg`](https://github.com/hasanberkm/LookieApp/blob/main/tools/joy-calibration-backup.reg) dosyası, geliştiricinin önceki kaydının başvuru amaçlı bir yedeğidir. |
 | Görüş açılıştan hemen sonra sürekli kayıyor. | Cihaz hareket halindeyken açılmış ve jiroskop kalibrasyonu yanlış yapılmıştır. Cihazı sabit dururken yeniden açın ya da cihaz masadayken bir kez seri port `g` komutuyla kalibrasyon kaydedin. |
 
 ## Proje yapısı
@@ -480,9 +480,9 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 | [`Settings.cpp`](firmware/Settings.cpp) | Cihaz çalışırken değiştirilebilen ayarları tutar ve flash bellekte saklar. |
 | [`AppLink.cpp`](firmware/AppLink.cpp) | Windows uygulamasının kullandığı Bluetooth servisini sağlar. |
 | [`config.h`](firmware/config.h) | Projenin bütün ayarlarını ve çalışırken değiştirilebilen ayarların varsayılan değerlerini içerir. |
-| [LookieApp](https://github.com/hasanberkm/LookieApp) | Windows uygulaması (Python) kendi reposundadır. |
-| [`tools/`](tools/) | ETS2/ATS betiğini ve bir Windows eksen kalibrasyonu kaydının yedeğini içerir. |
-| [`enclosure/`](enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
+| [LookieApp](https://github.com/hasanberkm/LookieApp) | Windows uygulaması (Python) kendi reposundadır; ETS2/ATS betiği ve bir Windows eksen kalibrasyonu kaydının yedeği de oradadır (`tools/`). |
+| [`firmware/enclosure/`](firmware/enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
+| [`firmware/assets/`](firmware/assets/) | Logoyu ve bağlantı şemasını içerir. |
 
 Kaynak koddaki açıklamalar Türkçe yazılmıştır.
 

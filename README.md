@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/lookie-logo.svg" alt="Lookie" width="420">
+  <img src="firmware/assets/lookie-logo.svg" alt="Lookie" width="420">
 </p>
 
 # Lookie
@@ -61,7 +61,7 @@ sits tilted on a headband or a cap.
 - Settings and calibration values are stored in flash memory and survive a power
   cycle.
 - The device runs on a rechargeable Li-Po battery and charges over USB-C. The
-  [`enclosure/`](enclosure/) folder contains a case design that you can print on
+  [`firmware/enclosure/`](firmware/enclosure/) folder contains a case design that you can print on
   a 3D printer.
 - A helper script makes the camera in ETS2 and ATS follow the head one to one,
   using absolute angles.
@@ -84,7 +84,7 @@ sits tilted on a headband or a cap.
 ### Wiring diagram
 
 <p align="center">
-  <img src="assets/wiring.svg" alt="Lookie wiring diagram" width="900">
+  <img src="firmware/assets/wiring.svg" alt="Lookie wiring diagram" width="900">
 </p>
 
 **Power circuit**
@@ -131,7 +131,7 @@ mode of the MPU6050 so that it can reach these sensors over the main bus. If the
 magnetometer is enabled but cannot be found, the firmware scans the I2C bus and
 prints every address that responds.
 
-The [`enclosure/`](enclosure/) folder contains a 3D-printable case for all of these
+The [`firmware/enclosure/`](firmware/enclosure/) folder contains a 3D-printable case for all of these
 parts. Its assembly guide is written in Turkish.
 
 ## Installation
@@ -352,7 +352,7 @@ while the device is running, without uploading new firmware. It talks to the
 device over the same Bluetooth connection that the game uses, so you do not need
 to pair anything else.
 
-![Lookie app](assets/app.png)
+![Lookie app](https://raw.githubusercontent.com/hasanberkm/LookieApp/main/assets/app.png)
 
 ### Running the app
 
@@ -394,7 +394,7 @@ to run it from source, build `Lookie.exe` and publish updates.
 The joystick "Look" axes in ETS2 and ATS control the rotation speed of the camera
 instead of its angle. For this reason, the camera keeps rotating when your head
 stays turned by a few degrees. The
-[`tools/ets2-headtracking.ps1`](tools/ets2-headtracking.ps1) script connects the
+[`tools/ets2-headtracking.ps1`](https://github.com/hasanberkm/LookieApp/blob/main/tools/ets2-headtracking.ps1) script connects the
 device to the TrackIR input of the game instead. This input expects absolute
 angles, so the camera follows your head one to one.
 
@@ -403,7 +403,7 @@ angles, so the camera follows your head one to one.
    device through these bindings.
 2. Close the game. The game overwrites any changes made while it is running when
    it exits.
-3. Run the following command in the project folder:
+3. Run the following command in the LookieApp folder (`Desktop/`):
 
    ```bash
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
@@ -464,7 +464,7 @@ debugging. Normal use does not require the serial port.
 | The up-down axis jumps to its limit at the smallest head turn. | The board is mounted in a different orientation than the `IMU_MAP_*` settings expect, so the left-right movement ends up in the up-down formula. Watch the `G:` values on the serial port with `DEBUG_SERIAL 1` and find out which raw gyro axis changes for each real movement. Then correct the `IMU_MAP_X/Y/Z` settings. When you swap two axes, you also need to reverse the sign of one of them (for example `1, -3, 2`). A plain swap (`1, 3, 2`) creates a mirror image and breaks the up-down axis. This setting does not require a new calibration. |
 | Nodding is detected as a tilt. | The `HEAD_RIGHT_AXIS` setting points to the wrong axis. |
 | A view direction works the wrong way in the game. | Change the `YAW_INVERT`, `PITCH_INVERT` or `ROLL_INVERT` setting. If you use the ETS2 script, run it again with the `-InvertYaw` or `-InvertPitch` parameter. |
-| An axis hits its limit although the angles on the serial port are correct. | Windows has stored an old axis calibration with a narrow range. Open the device's Properties → Settings tab in the `joy.cpl` window and press "Reset to default". The calibration is stored in the `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` registry key. The [`tools/joy-calibration-backup.reg`](tools/joy-calibration-backup.reg) file is a backup of the author's earlier entry, kept for reference. |
+| An axis hits its limit although the angles on the serial port are correct. | Windows has stored an old axis calibration with a narrow range. Open the device's Properties → Settings tab in the `joy.cpl` window and press "Reset to default". The calibration is stored in the `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` registry key. The [`tools/joy-calibration-backup.reg`](https://github.com/hasanberkm/LookieApp/blob/main/tools/joy-calibration-backup.reg) file is a backup of the author's earlier entry, kept for reference. |
 | The view drifts continuously right after power-on. | The device was switched on while it was moving, so the gyroscope calibration is wrong. Switch the device on again while it lies still, or save a calibration once with the serial `g` command while the device lies on a desk. |
 
 ## Project structure
@@ -479,9 +479,9 @@ debugging. Normal use does not require the serial port.
 | [`Settings.cpp`](firmware/Settings.cpp) | This file keeps the settings that can be changed while the device is running and stores them in flash memory. |
 | [`AppLink.cpp`](firmware/AppLink.cpp) | This file provides the Bluetooth service that the Windows app uses. |
 | [`config.h`](firmware/config.h) | This file contains all project settings and the defaults of the runtime settings. |
-| [LookieApp](https://github.com/hasanberkm/LookieApp) | The Windows app (Python) is in its own repository. |
-| [`tools/`](tools/) | This folder contains the ETS2/ATS script and a backup of a Windows axis calibration entry. |
-| [`enclosure/`](enclosure/) | This folder contains the OpenSCAD source and the STL files of the 3D-printable case. |
+| [LookieApp](https://github.com/hasanberkm/LookieApp) | The Windows app (Python) is in its own repository, together with the ETS2/ATS script and a backup of a Windows axis calibration entry (`tools/`). |
+| [`firmware/enclosure/`](firmware/enclosure/) | This folder contains the OpenSCAD source and the STL files of the 3D-printable case. |
+| [`firmware/assets/`](firmware/assets/) | This folder contains the logo and the wiring diagram. |
 
 The comments in the source code are written in Turkish.
 
