@@ -1,10 +1,26 @@
 #include "BleGamepadManager.h"
 #include "config.h"
+#include "Settings.h"
+#include "AppLink.h"
 #include <BleGamepad.h>
 
 BleGamepadManager gamepad;
 
-static BleGamepad ble(DEVICE_NAME, MANUFACTURER_NAME, 100);
+// Kütüphane BLE sunucusunu kurup yayına başlamadan hemen önce onStarted'ı
+// çağırır; Windows uygulamasının servisi burada gamepad'in yanına eklenir.
+class LookieGamepad : public BleGamepad {
+public:
+  using BleGamepad::BleGamepad;
+  void onStarted(NimBLEServer* server) override {
+#if APPLINK_ENABLE
+    appLink.begin(server);
+#else
+    (void)server;
+#endif
+  }
+};
+
+static LookieGamepad ble(DEVICE_NAME, MANUFACTURER_NAME, 100);
 
 // İşaretli eksenler, merkez 0. Seri porttaki açılar doğruyken bir eksen en
 // ufak harekette uca vuruyorsa önce Windows eksen kalibrasyonuna bak
@@ -17,10 +33,11 @@ static int16_t mapAxis(float angleDeg, float rangeDeg, bool invert) {
   // Merkezi sabit tut, ölü bölgeden sonra sıfırdan devam et. Sadece içini
   // sıfırlamak, kafa sınırı her geçtiğinde görüşü ölü bölge kadar
   // sıçratıyordu.
-  if (fabsf(angleDeg) < AXIS_DEADZONE_DEG)
+  const float dz = settings.s.axisDeadzone;
+  if (fabsf(angleDeg) < dz)
     angleDeg = 0.0f;
   else
-    angleDeg -= (angleDeg > 0 ? AXIS_DEADZONE_DEG : -AXIS_DEADZONE_DEG);
+    angleDeg -= (angleDeg > 0 ? dz : -dz);
 
   float v = angleDeg / rangeDeg;
 

@@ -54,6 +54,13 @@ void Calibration::saveView() {
   prefs.end();
 }
 
+void Calibration::loadView() {
+  prefs.begin(NS, true);
+  data.pitchRange  = prefs.getFloat("prng", PITCH_RANGE_DEG);
+  data.pitchOffset = prefs.getFloat("poff", PITCH_OFFSET_AXIS);
+  prefs.end();
+}
+
 void Calibration::resetView() {
   data.pitchRange  = PITCH_RANGE_DEG;
   data.pitchOffset = PITCH_OFFSET_AXIS;

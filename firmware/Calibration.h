@@ -25,6 +25,7 @@ public:
   void save();
   void clear();
   void saveView();   // sadece pitchRange/pitchOffset
+  void loadView();   // sadece pitchRange/pitchOffset, flash'tan
   void resetView();  // config.h varsayılanlarına dön (kaydetmez)
 
   // Gyro bias'ını yerinde çıkar (°/s).

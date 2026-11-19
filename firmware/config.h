@@ -18,6 +18,11 @@
 // ===========================================================================
 // 1. KULLANICI AYARLARI
 // ===========================================================================
+// Bu bölümdeki ayarların çoğu (YAW_RANGE_DEG, *_INVERT, SEND_ROLL,
+// ROLL_RANGE_DEG ve ADJUST_* dışında) yalnızca VARSAYILAN değerdir: Windows
+// uygulamasından ya da seri porttan değiştirilip cihazın flash'ına
+// kaydedilebilir (bkz. Settings.cpp). Buradaki değişiklik, uygulamada
+// "Varsayılanlar" ile sıfırlanana kadar kayıtlı değerin yerini almaz.
 
 // ---- Sağ-sol hassasiyeti (yaw) --------------------------------------------
 // Baş açısı önce aşağıdaki eğriden geçip oyundaki bakış açısına çevrilir:
@@ -150,6 +155,27 @@
 #define STATUS_LED_PIN        8
 #define STATUS_LED_ACTIVE_LOW 1
 
+// ---- Pil ---------------------------------------------------------------------
+// Pil gerilimi bir direnç bölücüyle ölçülür: BAT+ -- R1 -- ADC pini -- R2 -- GND
+// (ör. R1 = R2 = 100k; bölücü ~21 µA çeker). ESP32-C3'te yalnızca ADC1
+// pinleri (GPIO0-4) BLE açıkken güvenilir okunur; GPIO2/3 I2C'de, bu yüzden
+// GPIO4 (ya da 0/1) önerilir. Pinler -1 iken uygulamada pil yüzdesi
+// "bilinmiyor" görünür, gerisi çalışır.
+#define BATTERY_ADC_PIN        -1      // ör. 4
+#define BATTERY_DIVIDER_RATIO  2.0f    // (R1 + R2) / R2
+// Multimetreyle ölçülen gerçek gerilim / uygulamadaki gerilim (ADC sapması).
+#define BATTERY_CAL_FACTOR     1.0f
+// Şarj çipinin pil "dolu" gerilimi (TP4056: 4,2 V). CHRG pini yokken şarj
+// durumu USB bağlıyken gerilimin buna göre konumundan tahmin edilir.
+#define BATTERY_FULL_MV        4150
+// TP4056 CHRG çıkışı (açık kollektör, şarjda LOW; dahili pull-up açılır).
+// Bağlanırsa şarj durumu doğrudan buradan okunur. -1 = yok.
+#define CHARGE_STAT_PIN        -1
+// USB 5 V'unu (VBUS) bölücüyle okuyan dijital pin; şarj adaptörünü de
+// algılar. -1 = dahili USB'den yazılımla algıla (yalnızca bilgisayar).
+#define USB_SENSE_PIN          -1
+#define BATTERY_SAMPLE_MS      1000    // ölçüm aralığı
+
 // ---- BLE ---------------------------------------------------------------------
 // Windows Bluetooth listesinde görünen ad.
 #define DEVICE_NAME        "Lookie"
@@ -193,6 +219,13 @@
 // ===========================================================================
 // 3. GELİŞMİŞ
 // ===========================================================================
+
+// Windows uygulamasına bildirilen firmware sürümü.
+#define FIRMWARE_VERSION "1.2.0"
+// Windows uygulamasının Bluetooth servisi (AppLink). 0 = kapalı.
+#ifndef APPLINK_ENABLE
+#define APPLINK_ENABLE 1
+#endif
 
 // ---- Döngü / füzyon -------------------------------------------------------------
 #define UPDATE_RATE    100          // Hz; Madgwick sabit örnekleme süresi ister

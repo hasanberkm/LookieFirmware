@@ -20,6 +20,8 @@ private:
   void printStatus(float y, float p, float r, float pAxis);
   void setLed(bool on);
   void blink(int n);           // n kez yanıp sön (bloklamaz, serviceLed sürer)
+  void handleApp();            // Windows uygulamasından gelen komutlar
+  void handleCommand(const char* cmd);
   void serviceLed();
 
   // Son ortalamadaki yönelim ve o anki "ileri" yönü: dünya X'ini takanın
@@ -31,10 +33,9 @@ private:
   // durumu.
   float lastP = 0, lastR = 0;
   // Koltuk telafisi: görüşten çıkarılan dünya-yaw düzeltmesi (derece);
-  // kafanın dinlendiği yöne doğru çekilir (config.h'te AUTOCENTER_*).
+  // kafanın dinlendiği yöne doğru çekilir (ayarlar Settings'te).
   float    autoYaw = 0;
   uint16_t calmTicks = 0;
-  bool     autoCenter = true;
   bool  adjusting = false;
   float adjP0 = 0, adjR0 = 0, adjOffset0 = 0, adjRange0 = 0;
   // Bloklamayan LED yanıp sönmesi: kalan yarım periyot sayısı ve zamanı.

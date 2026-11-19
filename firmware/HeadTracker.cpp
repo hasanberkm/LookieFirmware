@@ -4,6 +4,10 @@
 #include "IMU.h"
 #include "BleGamepadManager.h"
 #include "Calibration.h"
+#include "Settings.h"
+#include "AppLink.h"
+#include "Battery.h"
+#include "OtaUpdate.h"
 #include "config.h"
 
 HeadTracker tracker;
@@ -32,7 +36,7 @@ struct OneEuro {
     float d = (v - x) / dt;
     float ad = alpha(SMOOTH_D_CUTOFF, dt);
     dx += ad * (d - dx);
-    float a = alpha(SMOOTH_MIN_CUTOFF + SMOOTH_BETA * fabsf(dx), dt);
+    float a = alpha(settings.s.smoothMinCutoff + settings.s.smoothBeta * fabsf(dx), dt);
     x += a * (v - x);
     return x;
   }
@@ -53,12 +57,13 @@ static void qRotate(const float q[4], const float v[3], float out[3]) {
 }
 
 // Açıyı (-180, 180] aralığına sar.
-// Sağ-sol baş açısını oyundaki bakış açısına çevir (config.h'te YAW_*):
+// Sağ-sol baş açısını oyundaki bakış açısına çevir (Settings; varsayılanlar
+// config.h'te YAW_*):
 // ±YAW_LINEAR_DEG içinde bire bir, sonra YAW_BLEND_DEG boyunca eğim 1'den
 // YAW_FAR_GAIN'e doğrusal artar (eğri ve eğimi sürekli, sıçrama yok),
 // ötesinde eğim YAW_FAR_GAIN.
 static float yawCurve(float h) {
-  const float L = YAW_LINEAR_DEG, W = YAW_BLEND_DEG, G = YAW_FAR_GAIN;
+  const float L = settings.s.yawLinear, W = settings.s.yawBlend, G = settings.s.yawFarGain;
   float a = fabsf(h), v;
   if (a <= L) {
     v = a;
@@ -88,6 +93,7 @@ void HeadTracker::begin() {
   Serial.println(F("=== Lookie ==="));
 
   cal.load();
+  settings.load();
 
   if (!imu.begin()) {
     Serial.println(F("IMU (MPU6050) NOT found - check wiring/I2C pins!"));
@@ -121,6 +127,7 @@ void HeadTracker::begin() {
     }
   }
 
+  battery.begin();
   gamepad.begin();
 
 #if RECENTER_BTN_PIN >= 0
@@ -139,7 +146,6 @@ void HeadTracker::begin() {
 
   imu.settle();
 
-  autoCenter = AUTOCENTER_ENABLE;
   Serial.printf("View: offset %.3f  range %.0f deg\n", cal.data.pitchOffset, cal.data.pitchRange);
   Serial.println(F("Commands: [g]yro cal  [m]ag cal  [c]enter  [r]eset view  [x] clear cal  [s] status  [a]uto-center on/off"));
   bootMs = millis();
@@ -172,7 +178,13 @@ void HeadTracker::recenter() {
 void HeadTracker::loop() {
   handleSerial();
   handleButtons();
+  handleApp();
   serviceLed();
+  battery.update();  // saniyede bir ölçer, bloklamaz
+  ota.service();     // güncelleme zaman aşımı / bittikten sonra yeniden başlatma
+#if APPLINK_ENABLE
+  appLink.service(gamepad.connected());  // sürüm değiştiyse servis tablosunu duyur
+#endif
 
   // Füzyonu sabit hızda çalıştır (Madgwick sabit örnekleme süresi varsayar).
   const uint32_t period = 1000000UL / UPDATE_RATE;
@@ -228,16 +240,15 @@ void HeadTracker::loop() {
   // Görüşü dünya düşeyi etrafında döndürmek yaw -> pitch -> roll
   // ayrımında sadece yaw'ı kaydırır, pitch/roll etkilenmez.
   y = wrap180(y - autoYaw);
-#if AUTOCENTER_ENABLE
   {
+    const UserSettings& st = settings.s;
     float gr = sqrtf(imu.dbgGx * imu.dbgGx + imu.dbgGy * imu.dbgGy + imu.dbgGz * imu.dbgGz);
-    if (gr < AUTOCENTER_MAX_DPS) { if (calmTicks < 60000) calmTicks++; }
+    if (gr < st.acMaxDps) { if (calmTicks < 60000) calmTicks++; }
     else calmTicks = 0;
-    if (autoCenter && centered && !adjusting &&
-        calmTicks >= AUTOCENTER_CALM_MS * UPDATE_RATE / 1000 && fabsf(y) < AUTOCENTER_WINDOW_DEG)
-      autoYaw = wrap180(autoYaw + y * (SAMPLE_TIME / AUTOCENTER_TAU));
+    if (st.autoCenter && centered && !adjusting &&
+        calmTicks >= (uint32_t)st.acCalmMs * UPDATE_RATE / 1000 && fabsf(y) < st.acWindow)
+      autoYaw = wrap180(autoYaw + y * (SAMPLE_TIME / st.acTau));
   }
-#endif
 
   y = fYaw.update(y, SAMPLE_TIME);
   p = fPitch.update(p, SAMPLE_TIME);
@@ -257,9 +268,10 @@ void HeadTracker::loop() {
   } else {
     // Küçük baş eğmelerini yok say; ölü bölgeden sonra sıfırdan devam et
     // (sıçrama yok).
+    const float pdz = settings.s.pitchDeadzone;
     float pd = p;
-    if (fabsf(pd) < PITCH_DEADZONE_DEG) pd = 0;
-    else pd -= (pd > 0 ? PITCH_DEADZONE_DEG : -PITCH_DEADZONE_DEG);
+    if (fabsf(pd) < pdz) pd = 0;
+    else pd -= (pd > 0 ? pdz : -pdz);
     pAxis = cal.data.pitchOffset + pd / cal.data.pitchRange;
   }
 
@@ -269,10 +281,37 @@ void HeadTracker::loop() {
   // oluşan bir kuyruğu oynatıyor. Füzyon adımıyla sayılıyor: 10 ms'lik adım
   // ızgarası üstünde millis() ile zamanlamak, iki saatin yuvarlaması
   // uyuşmayınca raporu bir sonraki adıma kaydırıyordu (20 yerine 30 ms).
+  const float viewYaw = yawCurve(y);
   static uint8_t reportDiv = 0;
   if (++reportDiv >= UPDATE_RATE / REPORT_RATE) {
     reportDiv = 0;
-    if (centered) gamepad.send(yawCurve(y), pAxis, r);
+    // Firmware güncellemesi sürerken raporları duraklat: BLE bant genişliği
+    // güncellemeye kalsın.
+    if (centered && !ota.active()) gamepad.send(viewYaw, pAxis, r);
+  }
+
+  // Windows uygulamasına 10 Hz canlı durum (uygulama dinliyorsa).
+  static uint8_t telemDiv = 0;
+  if (++telemDiv >= UPDATE_RATE / 10) {
+    telemDiv = 0;
+    if (appLink.listening()) {
+      auto c100 = [](float v) {
+        v *= 100.0f;
+        return (int16_t)constrain(v, -32767.0f, 32767.0f);
+      };
+      Telemetry t;
+      t.headYaw   = c100(y);
+      t.headPitch = c100(p);
+      t.headRoll  = c100(r);
+      t.viewYaw   = c100(viewYaw);
+      t.autoYaw   = c100(autoYaw);
+      t.pitchAxis = (int16_t)constrain(pAxis * 10000.0f, -32767.0f, 32767.0f);
+      t.flags = (centered ? TELEM_CENTERED : 0) | (adjusting ? TELEM_ADJUSTING : 0) |
+                (settings.s.autoCenter ? TELEM_AUTOCENTER : 0) | (settings.dirty ? TELEM_DIRTY : 0) |
+                (battery.charging() ? TELEM_CHARGING : 0) | (battery.usbConnected() ? TELEM_USB : 0);
+      t.battery = battery.percent();
+      appLink.sendTelemetry(t);
+    }
   }
 
   // Eksen/kalibrasyon analizi için ham sensör akışı (çip ekseni):
@@ -322,7 +361,7 @@ void HeadTracker::handleButtons() {
     releaseMs = now;
     pending = true;
   }
-  if (pending && !down && now - releaseMs >= RECENTER_SETTLE_MS) {
+  if (pending && !down && now - releaseMs >= settings.s.recenterSettleMs) {
     pending = false;
     recenter();
   }
@@ -398,19 +437,77 @@ void HeadTracker::handleSerial() {
     case 'd':
       rawStream = !rawStream;
       break;
-    case 'a':
-#if AUTOCENTER_ENABLE
-      autoCenter = !autoCenter;
-      Serial.printf("Auto-center %s (correction now %.2f deg)\n", autoCenter ? "on" : "off", autoYaw);
-#else
-      Serial.println(F("Auto-center is disabled in config.h (AUTOCENTER_ENABLE 0)."));
+#if APPLINK_ENABLE
+    case 'G':
+      appLink.announceServiceChanged();
+      break;
 #endif
+    case 'a':
+      settings.set("ac", settings.s.autoCenter ? 0.0f : 1.0f);
+      Serial.printf("Auto-center %s (correction now %.2f deg, not saved)\n",
+                    settings.s.autoCenter ? "on" : "off", autoYaw);
       break;
     case 's':
       Serial.print(F("BLE connected: "));
       Serial.println(gamepad.connected() ? F("yes") : F("no"));
+      if (battery.percent() == BATTERY_PERCENT_UNKNOWN) Serial.print(F("Battery: n/a"));
+      else Serial.printf("Battery: %u%%", battery.percent());
+      Serial.printf("  %u mV  USB %s  charging %s\n",
+                    battery.millivolts(), battery.usbConnected() ? "yes" : "no",
+                    battery.charging() ? "yes" : "no");
       break;
     default: break;
+  }
+}
+
+void HeadTracker::handleApp() {
+  char cmd[48];
+  while (appLink.nextCommand(cmd, sizeof(cmd))) handleCommand(cmd);
+}
+
+// Uygulamanın komutları. "anahtar=değer" bir ayarı değiştirir (kaydetmez);
+// "prng" ve "poff" yukarı-aşağı hassasiyeti ve görüş ofsetidir.
+void HeadTracker::handleCommand(const char* cmd) {
+  const char* eq = strchr(cmd, '=');
+  if (eq) {
+    char key[16];
+    size_t n = eq - cmd;
+    if (n == 0 || n >= sizeof(key)) return;
+    memcpy(key, cmd, n);
+    key[n] = 0;
+    float v = atof(eq + 1);
+    if (!isfinite(v)) return;
+    if (strcmp(key, "prng") == 0) {
+      cal.data.pitchRange = constrain(v, 30.0f, 30000.0f);
+      settings.dirty = true;
+    } else if (strcmp(key, "poff") == 0) {
+      cal.data.pitchOffset = constrain(v, -1.0f, 1.0f);
+      settings.dirty = true;
+    } else {
+      settings.set(key, v);
+    }
+    return;
+  }
+  if (strcmp(cmd, "recenter") == 0) {
+    recenter();
+  } else if (strcmp(cmd, "save") == 0) {
+    settings.save();
+    cal.saveView();
+    blink(1);
+    Serial.println(F("App: settings saved."));
+  } else if (strcmp(cmd, "revert") == 0) {
+    settings.load();
+    cal.loadView();
+  } else if (strcmp(cmd, "defaults") == 0) {
+    settings.defaults();
+    cal.resetView();
+  } else if (strcmp(cmd, "gyrocal") == 0) {
+    Serial.println(F("App: gyro calibration, hold still..."));
+    bool ok = imu.calibrateGyro(2000);
+    cal.save();
+    appLink.setGyroResult(ok);
+    Serial.println(ok ? F("Gyro bias saved.") : F("Gyro: never still, saved the stillest attempt."));
+    recenter();
   }
 }
 
