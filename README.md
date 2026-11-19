@@ -24,6 +24,7 @@ view direction with a joystick axis.
 - [Installation](#installation)
 - [Usage](#usage)
 - [Configuration](#configuration)
+- [Windows app](#windows-app)
 - [Game setup](#game-setup)
 - [Serial commands](#serial-commands)
 - [Troubleshooting](#troubleshooting)
@@ -122,7 +123,7 @@ All GND points are connected together.
 
 You can change the pin assignments with the `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` and `STATUS_LED_PIN` settings in
-[`config.h`](config.h). Setting a button pin to `-1` disables that button.
+[`config.h`](firmware/config.h). Setting a button pin to `-1` disables that button.
 
 On the sensor board, the magnetometer and the barometer are connected to the
 auxiliary I2C bus of the MPU6050. At boot, the firmware enables the **I2C bypass**
@@ -154,23 +155,23 @@ The `Wire` and `Preferences` libraries are included with the ESP32 core.
 2. Install the libraries listed above from the Library Manager.
 3. Select **ESP32C3 Dev Module** as the board.
 4. Set **USB CDC On Boot** to **Enabled** so that you can see the serial output.
-5. Open `Lookie.ino` and upload it to the board. The Arduino IDE requires the
-   sketch folder to have the same name as the `.ino` file, so the folder must be
-   named `Lookie`.
+5. Open `firmware/firmware.ino` and upload it to the board. The Arduino IDE
+   requires the sketch folder to have the same name as the `.ino` file, so do not
+   rename the `firmware` folder or the file.
 
 ### Uploading with arduino-cli
 
 The following command compiles the project:
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
+arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
 ```
 
 The following command uploads the compiled project to the board. Replace `COM3`
 with the port that the board is connected to:
 
 ```bash
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
 ```
 
 ## Usage
@@ -201,11 +202,19 @@ The LED stays on for as long as the adjust button is held.
 
 ## Configuration
 
-All settings are located in [`config.h`](config.h). The first section of the
+All settings are located in [`config.h`](firmware/config.h). The first section of the
 file, **user settings**, contains the settings that most users will want to
 change. You will rarely need to change the settings in the hardware and advanced
-sections. After you change a setting, you need to upload the firmware to the
-board again.
+sections.
+
+Most user settings can also be changed while the device is running, from the
+[Windows app](#windows-app) or the serial port, and are then stored in the
+device's flash memory. For these settings, the values in `config.h` are only the
+defaults: a change in `config.h` takes effect after you press **Defaults** in the
+app. The settings that stay fixed in the firmware are `YAW_RANGE_DEG`, the
+`*_INVERT` settings, `SEND_ROLL`, `ROLL_RANGE_DEG`, the `ADJUST_*` settings, the
+pins and the advanced settings; after you change one of them, you need to upload
+the firmware to the board again.
 
 ### Left-right sensitivity (yaw)
 
@@ -336,6 +345,41 @@ between 20 and 30 or make the window narrower.
 | `USE_MAG` | `0` | This setting enables heading correction with the magnetometer. The feature is disabled on purpose, because the magnets in headphone speakers and the electronics on a desk disturbed the magnetic field enough to drag the view. Chair compensation and the recenter button correct the slow yaw drift instead. |
 | `DEBUG_SERIAL` | `1` | This setting prints the yaw, pitch and roll angles to the serial port 10 times per second. |
 
+## Windows app
+
+The Lookie app shows the live head angles and lets you change the settings
+while the device is running, without uploading new firmware. It talks to the
+device over the same Bluetooth connection that the game uses, so you do not need
+to pair anything else.
+
+![Lookie app](assets/app.png)
+
+### Running the app
+
+1. Pair the device in the Windows Bluetooth settings (see [First power-on](#first-power-on)).
+2. Start `Lookie.exe`. The app finds the paired device by itself and shows
+   **Connected** in the title area.
+3. Move a slider. The device applies the new value immediately, so you can try
+   it in the game right away.
+4. Press **Save** to store the settings in the device's flash memory. Unsaved
+   changes are lost when the device restarts. **Revert** reloads the saved
+   settings, and **Defaults** loads the values from `config.h`.
+
+The left side of the window shows the live view: the grey needle is the head
+direction, the teal needle is the view sent to the game, and the values below
+show every angle and the current chair compensation correction. The
+**Recenter** and **Gyro calibration** buttons do the same as the recenter button
+and the serial `g` command.
+
+The app supports English and Turkish and follows the language and the light or
+dark theme of Windows.
+
+### Building the exe
+
+The app has its own repository,
+[LookieApp](https://github.com/hasanberkm/LookieApp). Its README explains how
+to run it from source, build `Lookie.exe` and publish updates.
+
 ## Game setup
 
 ### Windows
@@ -409,7 +453,7 @@ debugging. Normal use does not require the serial port.
 | `m` | The command starts a magnetometer calibration if the magnetometer is enabled. The device must be rotated in every direction for 20 seconds. |
 | `x` | The command deletes all calibration data. |
 | `s` | The command shows the state of the Bluetooth connection. |
-| `a` | The command turns chair compensation on or off. |
+| `a` | The command turns chair compensation on or off. The change is not saved until you save the settings in the app. |
 | `d` | The command prints the raw sensor stream (gyroscope, accelerometer and magnetometer) 50 times per second. |
 
 ## Troubleshooting
@@ -427,12 +471,15 @@ debugging. Normal use does not require the serial port.
 
 | File | Contents |
 |---|---|
-| [`Lookie.ino`](Lookie.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
-| [`HeadTracker.cpp`](HeadTracker.cpp) | This file contains the fixed-rate main loop, recentering, chair compensation, the buttons and the serial menu. |
-| [`IMU.cpp`](IMU.cpp) | This file reads the MPU6050 and the magnetometer, configures the I2C bypass, runs the Madgwick 6DOF filter and tracks the gyro bias. |
-| [`Calibration.cpp`](Calibration.cpp) | This file stores the gyro bias, the magnetometer calibration and the up-down view settings in flash memory. |
-| [`BleGamepadManager.cpp`](BleGamepadManager.cpp) | This file converts angles into axis values and sends the Bluetooth reports. |
-| [`config.h`](config.h) | This file contains all project settings. |
+| [`firmware.ino`](firmware/firmware.ino) | This is the Arduino entry point, and it only calls the `tracker` object. |
+| [`HeadTracker.cpp`](firmware/HeadTracker.cpp) | This file contains the fixed-rate main loop, recentering, chair compensation, the buttons and the serial menu. |
+| [`IMU.cpp`](firmware/IMU.cpp) | This file reads the MPU6050 and the magnetometer, configures the I2C bypass, runs the Madgwick 6DOF filter and tracks the gyro bias. |
+| [`Calibration.cpp`](firmware/Calibration.cpp) | This file stores the gyro bias, the magnetometer calibration and the up-down view settings in flash memory. |
+| [`BleGamepadManager.cpp`](firmware/BleGamepadManager.cpp) | This file converts angles into axis values and sends the Bluetooth reports. |
+| [`Settings.cpp`](firmware/Settings.cpp) | This file keeps the settings that can be changed while the device is running and stores them in flash memory. |
+| [`AppLink.cpp`](firmware/AppLink.cpp) | This file provides the Bluetooth service that the Windows app uses. |
+| [`config.h`](firmware/config.h) | This file contains all project settings and the defaults of the runtime settings. |
+| [LookieApp](https://github.com/hasanberkm/LookieApp) | The Windows app (Python) is in its own repository. |
 | [`tools/`](tools/) | This folder contains the ETS2/ATS script and a backup of a Windows axis calibration entry. |
 | [`enclosure/`](enclosure/) | This folder contains the OpenSCAD source and the STL files of the 3D-printable case. |
 

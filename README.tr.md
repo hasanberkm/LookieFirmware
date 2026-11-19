@@ -25,6 +25,7 @@ veren her oyunda da kullanılabilir.
 - [Kurulum](#kurulum)
 - [Kullanım](#kullanım)
 - [Ayarlar](#ayarlar)
+- [Windows uygulaması](#windows-uygulaması)
 - [Oyunda kurulum](#oyunda-kurulum)
 - [Seri port komutları](#seri-port-komutları)
 - [Sorun giderme](#sorun-giderme)
@@ -119,7 +120,7 @@ Bütün GND noktaları birbirine bağlanır.
 > - Pili yalnızca TP4056'nın USB-C girişinden şarj edin ve şarj sırasında anahtarı
 >   kapalı tutun.
 
-Pin atamalarını [`config.h`](config.h) dosyasındaki `I2C_SDA`, `I2C_SCL`,
+Pin atamalarını [`config.h`](firmware/config.h) dosyasındaki `I2C_SDA`, `I2C_SCL`,
 `RECENTER_BTN_PIN`, `ADJUST_BTN_PIN` ve `STATUS_LED_PIN` ayarlarıyla
 değiştirebilirsiniz. Bir buton pinini `-1` yaptığınızda o buton devre dışı kalır.
 
@@ -154,23 +155,23 @@ Proje aşağıdaki yazılım sürümleriyle test edilmiştir:
 3. Kart olarak **ESP32C3 Dev Module** seçin.
 4. Seri port çıktısını görebilmek için **USB CDC On Boot** seçeneğini
    **Enabled** yapın.
-5. `Lookie.ino` dosyasını açın ve karta yükleyin. Arduino IDE, sketch
-   klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle klasörün
-   adı `Lookie` olmalıdır.
+5. `firmware/firmware.ino` dosyasını açın ve karta yükleyin. Arduino IDE,
+   sketch klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle
+   `firmware` klasörünün ve dosyanın adını değiştirmeyin.
 
 ### arduino-cli ile yükleme
 
 Aşağıdaki komut projeyi derler:
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
+arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
 ```
 
 Aşağıdaki komut derlenen projeyi karta yükler. `COM3` yerine kartın bağlı olduğu
 portu yazın:
 
 ```bash
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc .
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc firmware
 ```
 
 ## Kullanım
@@ -200,11 +201,19 @@ Ayar butonu basılı olduğu sürece LED yanık kalır.
 
 ## Ayarlar
 
-Bütün ayarlar [`config.h`](config.h) dosyasında bulunur. Dosyanın ilk bölümü olan
+Bütün ayarlar [`config.h`](firmware/config.h) dosyasında bulunur. Dosyanın ilk bölümü olan
 **Kullanıcı ayarları**, kullanıcıların büyük çoğunluğunun değiştirmek
 isteyeceği ayarları içerir. Donanım ve gelişmiş bölümlerindeki ayarları
-değiştirmeniz genellikle gerekmez. Bir ayarı değiştirdikten sonra firmware'i
-karta yeniden yüklemeniz gerekir.
+değiştirmeniz genellikle gerekmez.
+
+Kullanıcı ayarlarının çoğu cihaz çalışırken [Windows uygulamasından](#windows-uygulaması)
+ya da seri porttan da değiştirilebilir ve cihazın flash belleğinde saklanır. Bu
+ayarlar için `config.h` dosyasındaki değerler yalnızca varsayılandır:
+`config.h` dosyasında yaptığınız bir değişiklik, uygulamada **Varsayılanlar**
+düğmesine bastığınızda etkili olur. Firmware'de sabit kalan ayarlar şunlardır:
+`YAW_RANGE_DEG`, `*_INVERT` ayarları, `SEND_ROLL`, `ROLL_RANGE_DEG`, `ADJUST_*`
+ayarları, pinler ve gelişmiş ayarlar. Bunlardan birini değiştirdikten sonra
+firmware'i karta yeniden yüklemeniz gerekir.
 
 ### Sağ-sol hassasiyeti (yaw)
 
@@ -336,6 +345,42 @@ daraltabilirsiniz.
 | `USE_MAG` | `0` | Manyetometre ile yön düzeltmesini açar. Bu özellik bilerek kapalı tutulmaktadır, çünkü kulaklık hoparlörlerindeki mıknatıslar ve masa başındaki elektronik cihazlar manyetik alanı görüşü sürükleyecek kadar bozmuştur. Yavaş sağ-sol kaymasını bunun yerine koltuk telafisi ve ortalama butonu düzeltir. |
 | `DEBUG_SERIAL` | `1` | Sağ-sol, yukarı-aşağı ve yatırma açılarını seri porta saniyede 10 kez yazar. |
 
+## Windows uygulaması
+
+Lookie uygulaması canlı kafa açılarını gösterir ve ayarları, firmware'i yeniden
+yüklemeden, cihaz çalışırken değiştirmenizi sağlar. Uygulama cihazla oyunun
+kullandığı Bluetooth bağlantısı üzerinden konuşur; bu nedenle ayrıca bir
+eşleştirme yapmanız gerekmez.
+
+![Lookie uygulaması](assets/app.png)
+
+### Uygulamayı çalıştırma
+
+1. Cihazı Windows Bluetooth ayarlarından eşleştirin (bkz. [İlk açılış](#ilk-açılış)).
+2. `Lookie.exe` dosyasını çalıştırın. Uygulama eşleştirilmiş cihazı kendisi
+   bulur ve başlık alanında **Bağlı** yazar.
+3. Bir kaydırıcıyı hareket ettirin. Cihaz yeni değeri anında uygular; böylece
+   değişikliği oyunda hemen deneyebilirsiniz.
+4. Ayarları cihazın flash belleğine yazmak için **Kaydet** düğmesine basın.
+   Kaydedilmemiş değişiklikler cihaz yeniden başlatıldığında kaybolur. **Geri
+   al** kayıtlı ayarları yeniden yükler, **Varsayılanlar** ise `config.h`
+   dosyasındaki değerleri yükler.
+
+Pencerenin sol tarafı canlı görünümü gösterir: gri ibre kafanın yönünü, turkuaz
+ibre oyuna gönderilen bakışı gösterir; alttaki değerler ise bütün açıları ve
+koltuk telafisinin o anki düzeltmesini listeler. **Ortala** ve **Gyro
+kalibrasyonu** düğmeleri, ortalama butonuyla ve seri port `g` komutuyla aynı
+işi yapar.
+
+Uygulama Türkçe ve İngilizce destekler; Windows'un dilini ve açık ya da koyu
+temasını izler.
+
+### Exe dosyasını oluşturma
+
+Uygulamanın kendi reposu var:
+[LookieApp](https://github.com/hasanberkm/LookieApp). Kaynak koddan
+çalıştırma, `Lookie.exe` oluşturma ve güncelleme yayınlama orada anlatılır.
+
 ## Oyunda kurulum
 
 ### Windows
@@ -409,7 +454,7 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 | `m` | Manyetometre etkinse manyetometre kalibrasyonunu başlatır. Cihazın 20 saniye boyunca her yöne döndürülmesi gerekir. |
 | `x` | Bütün kalibrasyon kayıtlarını siler. |
 | `s` | Bluetooth bağlantısının durumunu gösterir. |
-| `a` | Koltuk telafisini açar ya da kapatır. |
+| `a` | Koltuk telafisini açar ya da kapatır. Değişiklik, ayarları uygulamada kaydedene kadar flash belleğe yazılmaz. |
 | `d` | Ham sensör akışını (jiroskop, ivmeölçer ve manyetometre) saniyede 50 kez yazar. |
 
 ## Sorun giderme
@@ -427,12 +472,15 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 
 | Dosya | İçerik |
 |---|---|
-| [`Lookie.ino`](Lookie.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
-| [`HeadTracker.cpp`](HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
-| [`IMU.cpp`](IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
-| [`Calibration.cpp`](Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |
-| [`BleGamepadManager.cpp`](BleGamepadManager.cpp) | Açıları eksen değerlerine dönüştürür ve Bluetooth raporlarını gönderir. |
-| [`config.h`](config.h) | Projenin bütün ayarlarını içerir. |
+| [`firmware.ino`](firmware/firmware.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
+| [`HeadTracker.cpp`](firmware/HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
+| [`IMU.cpp`](firmware/IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
+| [`Calibration.cpp`](firmware/Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |
+| [`BleGamepadManager.cpp`](firmware/BleGamepadManager.cpp) | Açıları eksen değerlerine dönüştürür ve Bluetooth raporlarını gönderir. |
+| [`Settings.cpp`](firmware/Settings.cpp) | Cihaz çalışırken değiştirilebilen ayarları tutar ve flash bellekte saklar. |
+| [`AppLink.cpp`](firmware/AppLink.cpp) | Windows uygulamasının kullandığı Bluetooth servisini sağlar. |
+| [`config.h`](firmware/config.h) | Projenin bütün ayarlarını ve çalışırken değiştirilebilen ayarların varsayılan değerlerini içerir. |
+| [LookieApp](https://github.com/hasanberkm/LookieApp) | Windows uygulaması (Python) kendi reposundadır. |
 | [`tools/`](tools/) | ETS2/ATS betiğini ve bir Windows eksen kalibrasyonu kaydının yedeğini içerir. |
 | [`enclosure/`](enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
 
