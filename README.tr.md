@@ -155,13 +155,10 @@ Proje aşağıdaki yazılım sürümleriyle test edilmiştir:
 3. Kart olarak **ESP32C3 Dev Module** seçin.
 4. Seri port çıktısını görebilmek için **USB CDC On Boot** seçeneğini
    **Enabled** yapın.
-5. `firmware.ino` dosyasını açın ve karta yükleyin. Arduino IDE, sketch
+5. `LookieFirmware.ino` dosyasını açın ve karta yükleyin. Arduino IDE, sketch
    klasörünün `.ino` dosyasıyla aynı adı taşımasını ister; bu nedenle klasörün
-   adı `firmware` olmalıdır. Repoyu bu adda bir klasöre klonlayın:
-
-   ```bash
-   git clone https://github.com/hasanberkm/Lookie.git firmware
-   ```
+   adı `LookieFirmware` olmalıdır. `git clone` ve GitHub'ın ZIP indirmesi bu adı
+   zaten kullanır.
 
 ### arduino-cli ile yükleme
 
@@ -356,7 +353,7 @@ yüklemeden, cihaz çalışırken değiştirmenizi sağlar. Uygulama cihazla oyu
 kullandığı Bluetooth bağlantısı üzerinden konuşur; bu nedenle ayrıca bir
 eşleştirme yapmanız gerekmez.
 
-![Lookie uygulaması](https://raw.githubusercontent.com/hasanberkm/LookieApp/main/assets/app.png)
+![Lookie uygulaması](https://raw.githubusercontent.com/hasanberkm/LookieDesktop/main/assets/app.png)
 
 ### Uygulamayı çalıştırma
 
@@ -382,7 +379,7 @@ temasını izler.
 ### Exe dosyasını oluşturma
 
 Uygulamanın kendi reposu var:
-[LookieApp](https://github.com/hasanberkm/LookieApp). Kaynak koddan
+[LookieDesktop](https://github.com/hasanberkm/LookieDesktop). Kaynak koddan
 çalıştırma, `Lookie.exe` oluşturma ve güncelleme yayınlama orada anlatılır.
 
 ## Oyunda kurulum
@@ -399,7 +396,7 @@ Uygulamanın kendi reposu var:
 
 ETS2 ve ATS'deki joystick "Look" eksenleri kameranın açısını değil, dönüş hızını
 kontrol eder. Bu nedenle kafanız birkaç derece dönük kaldığında kamera durmadan
-dönmeye devam eder. [`tools/ets2-headtracking.ps1`](https://github.com/hasanberkm/LookieApp/blob/main/tools/ets2-headtracking.ps1)
+dönmeye devam eder. [`tools/ets2-headtracking.ps1`](https://github.com/hasanberkm/LookieDesktop/blob/main/tools/ets2-headtracking.ps1)
 betiği cihazı oyunun TrackIR girişine bağlar. Bu giriş mutlak açı beklediği için
 kamera kafanızı bire bir takip eder.
 
@@ -408,7 +405,7 @@ kamera kafanızı bire bir takip eder.
    bu atamalardan bulur.
 2. Oyunu kapatın. Oyun açıkken yapılan değişiklikleri çıkışta kendi
    ayarlarıyla ezer.
-3. LookieApp klasöründe aşağıdaki komutu çalıştırın:
+3. LookieDesktop klasöründe aşağıdaki komutu çalıştırın:
 
    ```bash
    powershell -ExecutionPolicy Bypass -File tools\ets2-headtracking.ps1
@@ -469,14 +466,14 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 | Yukarı-aşağı ekseni en küçük baş çevirmede uç değere sıçrıyor. | Kart, `IMU_MAP_*` ayarlarının beklediğinden farklı bir yönde monte edilmiştir ve sağ-sol hareketi yukarı-aşağı formülüne düşmektedir. `DEBUG_SERIAL 1` ayarıyla seri porttaki `G:` değerlerini izleyin ve her gerçek harekette hangi ham gyro ekseninin değiştiğini belirleyin. Ardından `IMU_MAP_X/Y/Z` ayarlarını düzeltin. İki ekseni yer değiştirirken birinin işaretini de çevirmeniz gerekir (örneğin `1, -3, 2`). Yalnızca yer değiştirmek (`1, 3, 2`) bir ayna görüntüsü oluşturur ve yukarı-aşağı eksenini bozar. Bu ayar yeniden kalibrasyon gerektirmez. |
 | Başı eğmek yatırma hareketi olarak algılanıyor. | `HEAD_RIGHT_AXIS` ayarı yanlış eksene işaret etmektedir. |
 | Oyunda bir bakış yönü ters çalışıyor. | `YAW_INVERT`, `PITCH_INVERT` ya da `ROLL_INVERT` ayarını değiştirin. ETS2 betiğini kullanıyorsanız betiği `-InvertYaw` ya da `-InvertPitch` parametresiyle yeniden çalıştırın. |
-| Seri porttaki açılar doğru olduğu halde bir eksen uç değere vuruyor. | Windows'ta eski ve dar aralıklı bir eksen kalibrasyonu kayıtlıdır. `joy.cpl` penceresinde cihazın Özellikler → Ayarlar sekmesini açın ve "Varsayılana sıfırla" düğmesine basın. Kalibrasyon `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` anahtarında saklanır. [`tools/joy-calibration-backup.reg`](https://github.com/hasanberkm/LookieApp/blob/main/tools/joy-calibration-backup.reg) dosyası, geliştiricinin önceki kaydının başvuru amaçlı bir yedeğidir. |
+| Seri porttaki açılar doğru olduğu halde bir eksen uç değere vuruyor. | Windows'ta eski ve dar aralıklı bir eksen kalibrasyonu kayıtlıdır. `joy.cpl` penceresinde cihazın Özellikler → Ayarlar sekmesini açın ve "Varsayılana sıfırla" düğmesine basın. Kalibrasyon `HKCU\System\CurrentControlSet\Control\MediaProperties\PrivateProperties\DirectInput\VID_E502&PID_BBAB\Calibration` anahtarında saklanır. [`tools/joy-calibration-backup.reg`](https://github.com/hasanberkm/LookieDesktop/blob/main/tools/joy-calibration-backup.reg) dosyası, geliştiricinin önceki kaydının başvuru amaçlı bir yedeğidir. |
 | Görüş açılıştan hemen sonra sürekli kayıyor. | Cihaz hareket halindeyken açılmış ve jiroskop kalibrasyonu yanlış yapılmıştır. Cihazı sabit dururken yeniden açın ya da cihaz masadayken bir kez seri port `g` komutuyla kalibrasyon kaydedin. |
 
 ## Proje yapısı
 
 | Dosya | İçerik |
 |---|---|
-| [`firmware.ino`](firmware.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
+| [`LookieFirmware.ino`](LookieFirmware.ino) | Arduino giriş noktasıdır ve yalnızca `tracker` nesnesini çağırır. |
 | [`HeadTracker.cpp`](HeadTracker.cpp) | Sabit hızlı ana döngüyü, ortalamayı, koltuk telafisini, butonları ve seri port menüsünü içerir. |
 | [`IMU.cpp`](IMU.cpp) | MPU6050 ve manyetometre okumasını, I2C bypass ayarını, Madgwick 6DOF filtresini ve gyro sapma takibini içerir. |
 | [`Calibration.cpp`](Calibration.cpp) | Gyro sapmasını, manyetometre kalibrasyonunu ve yukarı-aşağı görüş ayarlarını flash bellekte saklar. |
@@ -484,7 +481,7 @@ sunulmaktadır. Normal kullanımda seri porta ihtiyaç duyulmaz.
 | [`Settings.cpp`](Settings.cpp) | Cihaz çalışırken değiştirilebilen ayarları tutar ve flash bellekte saklar. |
 | [`AppLink.cpp`](AppLink.cpp) | Windows uygulamasının kullandığı Bluetooth servisini sağlar. |
 | [`config.h`](config.h) | Projenin bütün ayarlarını ve çalışırken değiştirilebilen ayarların varsayılan değerlerini içerir. |
-| [LookieApp](https://github.com/hasanberkm/LookieApp) | Windows uygulaması (Python) kendi reposundadır; ETS2/ATS betiği ve bir Windows eksen kalibrasyonu kaydının yedeği de oradadır (`tools/`). |
+| [LookieDesktop](https://github.com/hasanberkm/LookieDesktop) | Windows uygulaması (Python) kendi reposundadır; ETS2/ATS betiği ve bir Windows eksen kalibrasyonu kaydının yedeği de oradadır (`tools/`). |
 | [`enclosure/`](enclosure/) | 3D yazıcıda basılabilen kutunun OpenSCAD kaynağını ve STL dosyalarını içerir. |
 | [`assets/`](assets/) | Logoyu ve bağlantı şemasını içerir. |
 
